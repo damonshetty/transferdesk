@@ -131,6 +131,11 @@ export interface ClassScore {
 export interface Scorecard {
   trainingCases: number;
   goldenCases: number;
+  mislabelledCases: number;
+  missingPrimaryCases: number;
+  conflictingCases: number;
+  latentCorrect: number;
+  macroRecall: number;
   rulesFired: number;
   rulesCorrect: number;
   mlCorrect: number;
@@ -149,7 +154,9 @@ export interface Scorecard {
   allowanceCases: number;
   allowanceRefused: number;
   perClass: ClassScore[];
+  confusion: Array<{ labelled: string; predicted: string; count: number }>;
   mlAccuracy: number;
+  latentAccuracy: number;
   hybridAccuracy: number;
   rulesPrecision: number;
   rulesCoverage: number;
@@ -167,6 +174,7 @@ export interface Scorecard {
   conflictAccuracyFloor: number;
   rulesPrecisionFloor: number;
   citationCoverageFloor: number;
+  macroRecallFloor: number;
 }
 
 export function demoLabel(tag: string | null): string | null {

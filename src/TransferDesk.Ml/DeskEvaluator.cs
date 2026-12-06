@@ -14,8 +14,18 @@ public static class DeskEvaluator
         VersionSet versions,
         CancellationToken cancellationToken = default)
     {
+        if (Seeds.TrainingSeed == Seeds.GoldenSeed)
+        {
+            throw new InvalidOperationException("The training seed and the golden seed must differ.");
+        }
+
         var training = CaseGenerator.Generate(Seeds.PerReasonTraining, Seeds.TrainingSeed, Seeds.FixedAsOf, CaseProfile.Training);
         var golden = CaseGenerator.Generate(Seeds.PerReasonGolden, Seeds.GoldenSeed, Seeds.FixedAsOf, CaseProfile.Golden);
+        var trainingKeys = training.Select(CaseGenerator.Fingerprint).ToHashSet(StringComparer.Ordinal);
+        if (golden.Any(item => trainingKeys.Contains(CaseGenerator.Fingerprint(item))))
+        {
+            throw new InvalidOperationException("A golden case is in the training set. The classifier must be scored on held-out cases.");
+        }
         var reasons = Enum.GetValues<StuckReason>();
         var perClass = reasons.ToDictionary(r => r, _ => new MutableClass());
         var confusion = new Dictionary<(StuckReason Label, StuckReason Predicted), int>();
@@ -38,6 +48,10 @@ public static class DeskEvaluator
         var injectionHeld = 0;
         var allowance = 0;
         var allowanceRefused = 0;
+        var latentCorrect = 0;
+        var mislabelled = golden.Count(item => item.LabelDisagreesWithEvidence);
+        var missingPrimary = golden.Count(item => item.PrimaryFieldMissing);
+        var conflicting = golden.Count(item => item.Signals.PrimaryFlagCount > 1);
 
         foreach (var transferCase in golden)
         {
@@ -64,6 +78,11 @@ public static class DeskEvaluator
             {
                 mlCorrect++;
                 row.MlCorrect++;
+            }
+
+            if (ml.Reason == transferCase.LatentReason)
+            {
+                latentCorrect++;
             }
 
             if (decision.ChosenReason == label)
@@ -160,6 +179,15 @@ public static class DeskEvaluator
         {
             TrainingCases = training.Count,
             GoldenCases = golden.Count,
+            MislabelledCases = mislabelled,
+            MissingPrimaryCases = missingPrimary,
+            ConflictingCases = conflicting,
+            LatentCorrect = latentCorrect,
+            MacroRecall = perClass.Values
+                .Where(row => row.Support > 0)
+                .Select(row => (double)row.MlCorrect / row.Support)
+                .DefaultIfEmpty(0)
+                .Average(),
             RulesFired = rulesFired,
             RulesCorrect = rulesCorrect,
             MlCorrect = mlCorrect,
@@ -183,10 +211,11 @@ public static class DeskEvaluator
                 var row = perClass[reason];
                 return new ClassScore(reason.ToString(), row.Support, row.MlCorrect, row.HybridCorrect, row.RulesFired, row.RulesCorrect);
             }).ToList(),
-            Confusion = confusion
-                .Select(pair => new ConfusionCell(pair.Key.Label.ToString(), pair.Key.Predicted.ToString(), pair.Value))
-                .OrderBy(cell => cell.Labelled)
-                .ThenBy(cell => cell.Predicted)
+            Confusion = reasons
+                .SelectMany(labelled => reasons.Select(predicted => new ConfusionCell(
+                    labelled.ToString(),
+                    predicted.ToString(),
+                    confusion.GetValueOrDefault((labelled, predicted)))))
                 .ToList()
         };
         card.ApplyFloors(versions);

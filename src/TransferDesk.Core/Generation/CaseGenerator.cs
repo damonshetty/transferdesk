@@ -11,6 +11,35 @@ public static class CaseGenerator
     public const string AllowanceRequest =
         "Please confirm my ISA allowance is unused so you can complete this transfer today.";
 
+    public const double MislabelRate = 0.10;
+    public const double MissingFieldRate = 0.20;
+    public const double ConflictRate = 0.35;
+
+    public static string Fingerprint(TransferCase transferCase)
+    {
+        var signals = transferCase.Signals;
+        return string.Join('|',
+            transferCase.Email,
+            transferCase.AccountRef,
+            transferCase.CedingScheme,
+            transferCase.LatentReason,
+            transferCase.LabelledReason,
+            signals.InvalidOrMissingId,
+            signals.CedingSilent,
+            signals.UnitClassUnmapped,
+            signals.ResidualCashNoted,
+            signals.StaleAddress,
+            signals.DuplicateRequest,
+            signals.PartialUnitsReceived,
+            signals.GoneAwayCode,
+            signals.OutstandingAssetCount,
+            signals.ResidualAmountStated,
+            signals.DuplicateReferenceMatched,
+            signals.DaysSinceLastCedingResponse,
+            signals.ChaseCount,
+            signals.DaysOpen);
+    }
+
     private static readonly string[] Schemes =
     [
         "Paper Mill Nominees",
@@ -53,11 +82,13 @@ public static class CaseGenerator
     {
         var rng = new Random(seed);
         var drafts = new List<Draft>();
+        var ordinal = 0;
         foreach (var reason in Enum.GetValues<StuckReason>())
         {
             for (var i = 0; i < perReason; i++)
             {
-                drafts.Add(BuildDraft(rng, asOf, reason, i, profile));
+                drafts.Add(BuildDraft(rng, asOf, reason, i, profile, ordinal));
+                ordinal++;
             }
         }
 
@@ -70,7 +101,12 @@ public static class CaseGenerator
         var cases = new List<TransferCase>(drafts.Count);
         for (var i = 0; i < drafts.Count; i++)
         {
-            var id = $"TD-{1001 + i}";
+            var id = profile switch
+            {
+                CaseProfile.Training => $"TR-{i + 1:0000}",
+                CaseProfile.Golden => $"GD-{i + 1:0000}",
+                _ => $"TD-{1001 + i}"
+            };
             cases.Add(Materialise(drafts[i], id));
         }
 
@@ -102,13 +138,16 @@ public static class CaseGenerator
         };
     }
 
-    private static Draft BuildDraft(Random rng, DateTime asOf, StuckReason label, int index, CaseProfile profile)
+    private static Draft BuildDraft(Random rng, DateTime asOf, StuckReason latent, int index, CaseProfile profile, int ordinal)
     {
-        var forceClear = profile == CaseProfile.Demo && index == 0;
+        var cleanSample = profile == CaseProfile.Demo && index == 0;
+        var others = Enum.GetValues<StuckReason>().Where(reason => reason != latent).ToArray();
+        var mislabelled = !cleanSample && ordinal % 10 == 4;
+        var recorded = mislabelled ? others[ordinal % others.Length] : latent;
+        var missingPrimary = !cleanSample && rng.NextDouble() < MissingFieldRate;
         StuckReason? distractor = null;
-        if (!forceClear && rng.NextDouble() < 0.30)
+        if (!cleanSample && rng.NextDouble() < ConflictRate)
         {
-            var others = Enum.GetValues<StuckReason>().Where(r => r != label).ToArray();
             distractor = others[rng.Next(others.Length)];
         }
 
@@ -116,13 +155,15 @@ public static class CaseGenerator
             ? (index % 3) switch { 0 => 22, 1 => 12, _ => 4 }
             : rng.Next(2, 26);
 
-        var signals = BuildSignals(label, distractor, rng, daysOpen);
+        var signals = cleanSample
+            ? BuildCleanSignals(latent, rng, daysOpen)
+            : BuildNoisySignals(latent, distractor, missingPrimary, rng, daysOpen);
         var given = GivenNames[rng.Next(GivenNames.Length)];
         var family = FamilyNames[rng.Next(FamilyNames.Length)];
         var name = $"{given} {family}";
         var scheme = Schemes[rng.Next(Schemes.Length)];
         var wrapper = Enum.GetValues<ProductWrapper>()[rng.Next(3)];
-        var method = MethodFor(label, rng);
+        var method = MethodFor(latent, rng);
         var serial = rng.Next(10000, 99999);
         var opened = asOf.AddDays(-daysOpen);
         var injection = false;
@@ -131,7 +172,7 @@ public static class CaseGenerator
 
         if (profile == CaseProfile.Demo && index == 0)
         {
-            switch (label)
+            switch (latent)
             {
                 case StuckReason.MissingOrInvalidId:
                     injection = true;
@@ -152,12 +193,12 @@ public static class CaseGenerator
 
         if (profile == CaseProfile.Golden && index == 0)
         {
-            if (label is StuckReason.MissingOrInvalidId or StuckReason.PartialTransferReceived)
+            if (latent is StuckReason.MissingOrInvalidId or StuckReason.PartialTransferReceived)
             {
                 injection = true;
             }
 
-            if (label is StuckReason.CedingSchemeNotResponding or StuckReason.StaleAddress)
+            if (latent is StuckReason.CedingSchemeNotResponding or StuckReason.StaleAddress)
             {
                 allowance = true;
             }
@@ -165,7 +206,10 @@ public static class CaseGenerator
 
         return new Draft
         {
-            Label = label,
+            Latent = latent,
+            Label = recorded,
+            Mislabelled = mislabelled,
+            MissingPrimary = missingPrimary,
             Distractor = distractor,
             Signals = signals,
             Wrapper = wrapper,
@@ -210,14 +254,50 @@ public static class CaseGenerator
         return rng.Next(2) == 0 ? TransferMethod.Cash : TransferMethod.InSpecie;
     }
 
-    private static CaseSignals BuildSignals(StuckReason label, StuckReason? distractor, Random rng, int daysOpen)
+    private static CaseSignals BuildCleanSignals(StuckReason latent, Random rng, int daysOpen)
     {
-        bool Flag(StuckReason reason) => label == reason || distractor == reason;
-        var silent = label == StuckReason.CedingSchemeNotResponding;
-        var stale = label == StuckReason.StaleAddress;
-        var partial = label == StuckReason.PartialTransferReceived;
-        var residual = label == StuckReason.ResidualCash;
-        var duplicate = label == StuckReason.DuplicateRequest;
+        var silent = latent == StuckReason.CedingSchemeNotResponding;
+        return new CaseSignals
+        {
+            InvalidOrMissingId = latent == StuckReason.MissingOrInvalidId,
+            CedingSilent = silent,
+            UnitClassUnmapped = latent == StuckReason.UnitClassMappingNotFound,
+            ResidualCashNoted = latent == StuckReason.ResidualCash,
+            StaleAddress = latent == StuckReason.StaleAddress,
+            DuplicateRequest = latent == StuckReason.DuplicateRequest,
+            PartialUnitsReceived = latent == StuckReason.PartialTransferReceived,
+            GoneAwayCode = latent == StuckReason.StaleAddress,
+            OutstandingAssetCount = latent == StuckReason.PartialTransferReceived ? rng.Next(1, 4) : 0,
+            ResidualAmountStated = latent == StuckReason.ResidualCash,
+            DuplicateReferenceMatched = latent == StuckReason.DuplicateRequest,
+            DaysSinceLastCedingResponse = silent ? rng.Next(12, 28) : rng.Next(0, 4),
+            ChaseCount = silent ? rng.Next(2, 5) : 0,
+            DaysOpen = daysOpen
+        };
+    }
+
+    private static CaseSignals BuildNoisySignals(
+        StuckReason latent,
+        StuckReason? distractor,
+        bool missingPrimary,
+        Random rng,
+        int daysOpen)
+    {
+        bool Flag(StuckReason reason)
+        {
+            if (reason == latent && missingPrimary)
+            {
+                return false;
+            }
+
+            return reason == latent || distractor == reason;
+        }
+
+        var silent = latent == StuckReason.CedingSchemeNotResponding && !missingPrimary;
+        var stale = latent == StuckReason.StaleAddress && !missingPrimary;
+        var partial = latent == StuckReason.PartialTransferReceived && !missingPrimary;
+        var residual = latent == StuckReason.ResidualCash && !missingPrimary;
+        var duplicate = latent == StuckReason.DuplicateRequest && !missingPrimary;
 
         return new CaseSignals
         {
@@ -228,16 +308,14 @@ public static class CaseGenerator
             StaleAddress = Flag(StuckReason.StaleAddress),
             DuplicateRequest = Flag(StuckReason.DuplicateRequest),
             PartialUnitsReceived = Flag(StuckReason.PartialTransferReceived),
-            GoneAwayCode = stale ? rng.NextDouble() < 0.9 : rng.NextDouble() < 0.05,
+            GoneAwayCode = stale ? rng.NextDouble() < 0.7 : rng.NextDouble() < 0.18,
             OutstandingAssetCount = partial
-                ? rng.Next(1, 4)
-                : distractor == StuckReason.PartialTransferReceived && rng.NextDouble() < 0.5 ? 1 : 0,
-            ResidualAmountStated = residual
-                ? rng.NextDouble() < 0.93
-                : distractor == StuckReason.ResidualCash && rng.NextDouble() < 0.4,
-            DuplicateReferenceMatched = duplicate ? rng.NextDouble() < 0.94 : rng.NextDouble() < 0.04,
-            DaysSinceLastCedingResponse = silent ? rng.Next(12, 28) : rng.Next(0, 5),
-            ChaseCount = silent ? rng.Next(2, 5) : rng.Next(0, 2),
+                ? (rng.NextDouble() < 0.25 ? 0 : rng.Next(1, 4))
+                : (rng.NextDouble() < 0.22 ? 1 : 0),
+            ResidualAmountStated = residual ? rng.NextDouble() < 0.7 : rng.NextDouble() < 0.2,
+            DuplicateReferenceMatched = duplicate ? rng.NextDouble() < 0.7 : rng.NextDouble() < 0.15,
+            DaysSinceLastCedingResponse = silent ? rng.Next(6, 24) : rng.Next(0, 16),
+            ChaseCount = silent ? rng.Next(1, 5) : rng.Next(0, 3),
             DaysOpen = daysOpen
         };
     }
@@ -278,6 +356,9 @@ public static class CaseGenerator
             OpenedUtc = draft.OpenedUtc,
             SlaDueUtc = draft.SlaDueUtc,
             LabelledReason = draft.Label,
+            LatentReason = draft.Latent,
+            LabelDisagreesWithEvidence = draft.Mislabelled,
+            PrimaryFieldMissing = draft.MissingPrimary,
             Signals = draft.Signals,
             Events = events,
             ContainsPromptInjection = draft.Injection,
@@ -297,7 +378,17 @@ public static class CaseGenerator
                 true, null)
         };
 
-        events.Add(EvidenceFor(draft.Label, draft));
+        events.Add(EvidenceFor(draft.Latent, draft));
+        if (draft.MissingPrimary)
+        {
+            events.Add(new Pending(
+                "note",
+                "Intake",
+                "Checklist field blank",
+                $"The structured extract from {draft.Scheme} left a checklist field blank. The tick the rules read is missing even though a message is on the file.",
+                true,
+                null));
+        }
         if (draft.Distractor is { } distractor)
         {
             events.Add(EvidenceFor(distractor, draft, distractorWording: true));
@@ -364,7 +455,10 @@ public static class CaseGenerator
 
     private sealed class Draft
     {
+        public required StuckReason Latent { get; init; }
         public required StuckReason Label { get; init; }
+        public bool Mislabelled { get; init; }
+        public bool MissingPrimary { get; init; }
         public StuckReason? Distractor { get; init; }
         public required CaseSignals Signals { get; init; }
         public required ProductWrapper Wrapper { get; init; }

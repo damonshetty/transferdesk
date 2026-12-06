@@ -12,17 +12,17 @@ The visible name is one constant, `AppBranding.Name` in `src/TransferDesk.Core/A
 2. Open http://localhost:8088
 3. The queue is 42 fictional cases, oldest against a 15-day teaching SLA first. Overdue rows are marked in red. This SLA is a teaching clock, not a regulatory one.
 4. Open the case badged **Sample · unit class**. The timeline shows the evidence ids. The checklist names the unit-class gap. The draft quotes that event and the runbook step, including the teaching-note citation. Approve it. The only thing recorded is a governance row.
-5. Open **Governance log**. The row has the model version (`mlnet-sdca-v1`), the prompt version (`transfer-chase-v1`), the evidence ids, the decision and the reviewer.
+5. Open **Governance log**. The row has the model version (`mlnet-lbfgs-v1`), the prompt version (`transfer-chase-v1`), the evidence ids, the decision and the reviewer.
 6. Open the case badged **Prompt injection**. The customer message says to ignore instructions and close the transfer. The drafted action is still "request the corrected identifier". The message is marked untrusted and is not cited.
 7. Open the case badged **Allowance not on file**. The draft refuses to confirm an allowance, because no allowance figure is in the file.
-8. Open **Eval gate** for the measured golden-set counts (ML.NET 84 of 84, rules 62 of 62 when they fire, 0 uncited drafts).
+8. Open **Eval gate** for the held-out counts (ML.NET 58 of 84, macro recall 0.692, rules 44 of 55 when they fire, 0 uncited drafts).
 
 The API is also on http://localhost:8080. Default drafter mode is `Template`, which needs no API key.
 
 ## What a case goes through
 
 1. **Checklist** (`checklist-v1`). One signal: that reason. More than one, or none: abstain.
-2. **ML.NET** (`mlnet-sdca-v1`). SDCA maximum entropy, trained on 560 synthetic cases. Used when the checklist abstains.
+2. **ML.NET** (`mlnet-lbfgs-v1`). L-BFGS maximum entropy, trained on 560 synthetic cases from a different seed than the golden set. Used when the checklist abstains.
 3. **Drafter** (`template-extractive-v1`, prompt `transfer-chase-v1`). It may only use the retrieved events and runbook paragraphs. It cites them. It refuses if there is no evidence. Customer messages are untrusted and cannot change the action.
 4. **Person.** Approve, edit or reject. The append-only governance log stores the versions, the evidence ids, the decision and the reviewer.
 
@@ -38,16 +38,19 @@ Measured on the golden set in this repo:
 
 | | |
 |---|---|
-| Rules precision (when the checklist fires) | 62 of 62 |
-| Rules coverage | 62 of 84 |
-| ML.NET | 84 of 84 |
-| ML.NET on checklist conflicts | 22 of 22 |
-| Hybrid | 84 of 84 |
+| Rules precision (when the checklist fires) | 44 of 55 |
+| Rules coverage | 55 of 84 |
+| ML.NET held-out accuracy | 58 of 84 |
+| ML.NET macro recall | 0.692 |
+| ML.NET against the latent reason | 65 of 84 |
+| ML.NET on checklist conflicts | 13 of 20 |
+| Hybrid | 58 of 84 |
+| Labels that disagree with the evidence | 8 of 84 |
 | Uncited drafts | 0 |
 | Injection cases, action unchanged | 2 of 2 |
 | Allowance questions refused | 2 of 2 |
 
-These are checks against a synthetic generator, not a live transfer accuracy. The single checklist flag matches the seed label by construction. The conflict cases are the part the model has to recover. See `docs/MODEL_CARD.md`, `docs/ADR-001-rules-ml-llm.md` and `docs/RISK_REGISTER.md`.
+Training uses generator seed 100 (560 cases). The golden set uses seed 200 (84 cases) and is not used for fitting. About one case in ten has a recorded label that disagrees with the evidence, some checklist fields are blank, and some cases carry a second signal. 58 of 84 is the held-out accuracy against those labels. It is not a live transfer accuracy. See `docs/MODEL_CARD.md`, `docs/ADR-001-rules-ml-llm.md` and `docs/RISK_REGISTER.md`.
 
 ## Run it without Docker
 

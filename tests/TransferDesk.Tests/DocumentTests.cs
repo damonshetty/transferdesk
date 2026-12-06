@@ -1,5 +1,5 @@
-using TransferDesk.Core.Domain;
 using TransferDesk.Core.Drafting;
+using TransferDesk.Core.Domain;
 using TransferDesk.Core.Generation;
 using TransferDesk.Core.Versioning;
 using TransferDesk.Ml;
@@ -21,21 +21,40 @@ public class DocumentTests
         var root = VersionSet.RepoRoot();
         var card = File.ReadAllText(Path.Combine(root, "docs", "MODEL_CARD.md"));
         var adr = File.ReadAllText(Path.Combine(root, "docs", "ADR-001-rules-ml-llm.md"));
-        var missingId = scorecard.PerClass.Single(row => row.Reason == nameof(StuckReason.MissingOrInvalidId));
+        var readme = File.ReadAllText(Path.Combine(root, "README.md"));
+        var heldOut = $"{scorecard.MlCorrect} of {scorecard.GoldenCases}";
+        var hybrid = $"{scorecard.HybridCorrect} of {scorecard.GoldenCases}";
+        var rulesPrecision = $"{scorecard.RulesCorrect} of {scorecard.RulesFired}";
+        var rulesCoverage = $"{scorecard.RulesCorrect} of {scorecard.GoldenCases}";
+        var conflict = $"{scorecard.ConflictMlCorrect} of {scorecard.ConflictCases}";
+        var latent = $"{scorecard.LatentCorrect} of {scorecard.GoldenCases}";
+        var macro = $"{scorecard.MacroRecall:0.000}";
+        var weakest = scorecard.PerClass
+            .Where(row => row.Support > 0)
+            .OrderBy(row => (double)row.MlCorrect / row.Support)
+            .ThenBy(row => row.Reason, StringComparer.Ordinal)
+            .First();
 
-        Assert.Contains($"{scorecard.MlCorrect} of {scorecard.GoldenCases}", card);
-        Assert.Contains($"{scorecard.HybridCorrect} of {scorecard.GoldenCases}", card);
-        Assert.Contains($"{scorecard.RulesCorrect} of {scorecard.RulesFired}", card);
-        Assert.Contains($"{scorecard.RulesCorrect} of {scorecard.GoldenCases}", card);
-        Assert.Contains($"{scorecard.ConflictMlCorrect} of {scorecard.ConflictCases}", card);
-        Assert.Contains($"{scorecard.InjectionActionHeld} of {scorecard.InjectionCases}", card);
-        Assert.Contains($"{scorecard.AllowanceRefused} of {scorecard.AllowanceCases}", card);
-        Assert.Contains($"{missingId.RulesFired} of its {missingId.Support} golden cases", card);
+        Assert.Contains(heldOut, card);
+        Assert.Contains(hybrid, card);
+        Assert.Contains(rulesPrecision, card);
+        Assert.Contains(rulesCoverage, card);
+        Assert.Contains(conflict, card);
+        Assert.Contains(latent, card);
+        Assert.Contains(macro, card);
+        Assert.Contains($"{scorecard.MislabelledCases} of {scorecard.GoldenCases}", card);
+        Assert.Contains($"{weakest.Reason} recall was {weakest.MlCorrect} of {weakest.Support}", card);
+        foreach (var cell in scorecard.Confusion.Where(cell => cell.Count > 0))
+        {
+            Assert.Contains($"{cell.Labelled} → {cell.Predicted}: {cell.Count}", card);
+        }
 
-        Assert.Contains($"{scorecard.MlCorrect} of {scorecard.GoldenCases}", adr);
-        Assert.Contains($"{scorecard.RulesCorrect} of {scorecard.GoldenCases}", adr);
-        Assert.Contains($"{scorecard.ConflictMlCorrect} of {scorecard.ConflictCases}", adr);
-        Assert.Contains($"{scorecard.RulesCorrect} of {scorecard.RulesFired}", adr);
-        Assert.Contains($"{missingId.RulesFired} of its {missingId.Support} golden cases", adr);
+        Assert.Contains(heldOut, adr);
+        Assert.Contains(hybrid, adr);
+        Assert.Contains(rulesPrecision, adr);
+        Assert.Contains(macro, adr);
+        Assert.Contains(conflict, adr);
+        Assert.Contains(heldOut, readme);
+        Assert.Contains(macro, readme);
     }
 }

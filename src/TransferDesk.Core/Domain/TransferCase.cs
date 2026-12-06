@@ -17,6 +17,15 @@ public sealed record TransferCase
     public required DateTime OpenedUtc { get; init; }
     public required DateTime SlaDueUtc { get; init; }
     public required StuckReason LabelledReason { get; init; }
+
+    /// <summary>
+    /// The reason the evidence was generated from. About one case in ten has a
+    /// recorded label that disagrees with this, so the label is not a copy of the evidence.
+    /// </summary>
+    public required StuckReason LatentReason { get; init; }
+
+    public bool LabelDisagreesWithEvidence { get; init; }
+    public bool PrimaryFieldMissing { get; init; }
     public required CaseSignals Signals { get; init; }
     public required IReadOnlyList<CaseEvent> Events { get; init; }
     public bool ContainsPromptInjection { get; init; }

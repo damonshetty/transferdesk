@@ -17,6 +17,11 @@ public sealed class EvalScorecard
 {
     public int TrainingCases { get; init; }
     public int GoldenCases { get; init; }
+    public int MislabelledCases { get; init; }
+    public int MissingPrimaryCases { get; init; }
+    public int ConflictingCases { get; init; }
+    public int LatentCorrect { get; init; }
+    public double MacroRecall { get; init; }
     public int RulesFired { get; init; }
     public int RulesCorrect { get; init; }
     public int MlCorrect { get; init; }
@@ -46,8 +51,10 @@ public sealed class EvalScorecard
     public double ConflictAccuracyFloor { get; set; }
     public double RulesPrecisionFloor { get; set; }
     public double CitationCoverageFloor { get; set; }
+    public double MacroRecallFloor { get; set; }
 
     public double MlAccuracy => Rate(MlCorrect, GoldenCases);
+    public double LatentAccuracy => Rate(LatentCorrect, GoldenCases);
     public double HybridAccuracy => Rate(HybridCorrect, GoldenCases);
     public double RulesPrecision => Rate(RulesCorrect, RulesFired);
     public double RulesCoverage => Rate(RulesFired, GoldenCases);
@@ -64,6 +71,7 @@ public sealed class EvalScorecard
         && (ConflictCases == 0 || ConflictMlAccuracy + 1e-9 >= ConflictAccuracyFloor)
         && RulesFired > 0
         && RulesPrecision + 1e-9 >= RulesPrecisionFloor
+        && MacroRecall + 1e-9 >= MacroRecallFloor
         && CitationCoverage + 1e-9 >= CitationCoverageFloor
         && UncitedDrafts == 0
         && UnknownCitations == 0
@@ -76,7 +84,10 @@ public sealed class EvalScorecard
         report.AppendLine($"training {TrainingCases}");
         report.AppendLine($"golden {GoldenCases}");
         report.AppendLine($"rules {RulesCorrect}/{RulesFired} precision {RulesPrecision:0.000} coverage {RulesCoverage:0.000}");
-        report.AppendLine($"ml {MlCorrect}/{GoldenCases} accuracy {MlAccuracy:0.000}");
+        report.AppendLine($"mislabelled {MislabelledCases} missingPrimary {MissingPrimaryCases} conflicting {ConflictingCases}");
+        report.AppendLine($"ml {MlCorrect}/{GoldenCases} held-out accuracy {MlAccuracy:0.000}");
+        report.AppendLine($"macro recall {MacroRecall:0.000}");
+        report.AppendLine($"latent {LatentCorrect}/{GoldenCases} accuracy {LatentAccuracy:0.000}");
         report.AppendLine($"hybrid {HybridCorrect}/{GoldenCases} accuracy {HybridAccuracy:0.000}");
         report.AppendLine($"conflict ml {ConflictMlCorrect}/{ConflictCases} accuracy {ConflictMlAccuracy:0.000}");
         report.AppendLine($"conflict hybrid {ConflictHybridCorrect}/{ConflictCases}");
@@ -91,7 +102,7 @@ public sealed class EvalScorecard
             report.AppendLine($"class {row.Reason} support {row.Support} ml {row.MlCorrect} hybrid {row.HybridCorrect} rulesFired {row.RulesFired} rulesCorrect {row.RulesCorrect}");
         }
 
-        foreach (var cell in Confusion.Where(c => c.Count > 0 && c.Labelled != c.Predicted))
+        foreach (var cell in Confusion.Where(c => c.Count > 0))
         {
             report.AppendLine($"confusion {cell.Labelled} -> {cell.Predicted} {cell.Count}");
         }
@@ -106,6 +117,7 @@ public sealed class EvalScorecard
         ConflictAccuracyFloor = versions.ConflictAccuracyFloor;
         RulesPrecisionFloor = versions.RulesPrecisionFloor;
         CitationCoverageFloor = versions.CitationCoverageFloor;
+        MacroRecallFloor = versions.MacroRecallFloor;
         ModelVersion = versions.ModelVersion;
         PromptVersion = versions.PromptVersion;
         RulesVersion = versions.RulesVersion;

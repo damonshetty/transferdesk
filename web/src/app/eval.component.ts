@@ -3,6 +3,12 @@ import { DecimalPipe } from '@angular/common';
 import { DeskApi } from './desk-api.service';
 import { Scorecard } from './models';
 
+interface ConfusionCell {
+  labelled: string;
+  predicted: string;
+  count: number;
+}
+
 @Component({
   selector: 'app-eval',
   imports: [DecimalPipe],
@@ -23,6 +29,11 @@ export class EvalComponent implements OnInit {
         this.error = 'The scorecard is not ready yet.';
       }
     });
+  }
+
+  get mistakes(): ConfusionCell[] {
+    const cells = this.card?.confusion ?? [];
+    return cells.filter((cell) => cell.count > 0 && cell.labelled !== cell.predicted);
   }
 
   reasonLabel(reason: string): string {

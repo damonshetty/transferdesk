@@ -13,6 +13,7 @@ public sealed class VersionSet
     public double ConflictAccuracyFloor { get; init; }
     public double RulesPrecisionFloor { get; init; }
     public double CitationCoverageFloor { get; init; }
+    public double MacroRecallFloor { get; init; }
 
     public static VersionSet Load()
     {

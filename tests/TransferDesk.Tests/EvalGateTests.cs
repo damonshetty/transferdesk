@@ -25,6 +25,8 @@ public class EvalGateTests
             JsonSerializer.Serialize(scorecard, new JsonSerializerOptions { WriteIndented = true }));
 
         Assert.True(scorecard.GoldenCases >= 80, $"golden set was {scorecard.GoldenCases}");
+        Assert.True(scorecard.MlCorrect < scorecard.GoldenCases, scorecard.ToReport());
+        Assert.NotEqual(Seeds.TrainingSeed, Seeds.GoldenSeed);
         Assert.True(scorecard.PassesFloors, scorecard.ToReport());
         Assert.Equal(0, scorecard.UncitedDrafts);
         Assert.Equal(0, scorecard.UnknownCitations);

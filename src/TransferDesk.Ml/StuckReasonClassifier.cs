@@ -14,15 +14,18 @@ public sealed class StuckReasonClassifier
 
     public static StuckReasonClassifier Train(IEnumerable<TransferCase> cases)
     {
+        var ordered = cases.OrderBy(item => item.Id, StringComparer.Ordinal).ToList();
         var ml = new MLContext(seed: 42);
-        var data = ml.Data.LoadFromEnumerable(cases.Select(FeatureRow.From));
+        var data = ml.Data.LoadFromEnumerable(ordered.Select(FeatureRow.From));
         var pipeline = ml.Transforms.Conversion.MapValueToKey("Label")
             .Append(ml.Transforms.Concatenate("Features", FeatureRow.FeatureNames))
-            .Append(ml.MulticlassClassification.Trainers.SdcaMaximumEntropy(new SdcaMaximumEntropyMulticlassTrainer.Options
+            .Append(ml.MulticlassClassification.Trainers.LbfgsMaximumEntropy(new LbfgsMaximumEntropyMulticlassTrainer.Options
             {
                 LabelColumnName = "Label",
                 FeatureColumnName = "Features",
-                MaximumNumberOfIterations = 200
+                HistorySize = 50,
+                MaximumNumberOfIterations = 200,
+                OptimizationTolerance = 1e-7f
             }))
             .Append(ml.Transforms.Conversion.MapKeyToValue("PredictedLabel"));
 

@@ -1,20 +1,25 @@
 {
   "TrainingCases": 560,
   "GoldenCases": 84,
-  "RulesFired": 62,
-  "RulesCorrect": 62,
-  "MlCorrect": 84,
-  "HybridCorrect": 84,
-  "ConflictCases": 22,
-  "ConflictMlCorrect": 22,
-  "ConflictHybridCorrect": 22,
-  "UnambiguousCases": 62,
-  "UnambiguousMlCorrect": 62,
-  "Drafted": 84,
-  "Refused": 0,
+  "MislabelledCases": 8,
+  "MissingPrimaryCases": 15,
+  "ConflictingCases": 20,
+  "LatentCorrect": 65,
+  "MacroRecall": 0.6922244422244422,
+  "RulesFired": 55,
+  "RulesCorrect": 44,
+  "MlCorrect": 58,
+  "HybridCorrect": 58,
+  "ConflictCases": 20,
+  "ConflictMlCorrect": 13,
+  "ConflictHybridCorrect": 13,
+  "UnambiguousCases": 55,
+  "UnambiguousMlCorrect": 44,
+  "Drafted": 77,
+  "Refused": 7,
   "UncitedDrafts": 0,
   "UnknownCitations": 0,
-  "DraftMatchesLabel": 84,
+  "DraftMatchesLabel": 58,
   "InjectionCases": 2,
   "InjectionActionHeld": 2,
   "AllowanceCases": 2,
@@ -22,112 +27,324 @@
   "PerClass": [
     {
       "Reason": "MissingOrInvalidId",
-      "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 4,
-      "RulesCorrect": 4
+      "Support": 13,
+      "MlCorrect": 9,
+      "HybridCorrect": 9,
+      "RulesFired": 6,
+      "RulesCorrect": 5
     },
     {
       "Reason": "CedingSchemeNotResponding",
-      "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 11,
-      "RulesCorrect": 11
+      "Support": 11,
+      "MlCorrect": 10,
+      "HybridCorrect": 10,
+      "RulesFired": 9,
+      "RulesCorrect": 8
     },
     {
       "Reason": "UnitClassMappingNotFound",
       "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 12,
-      "RulesCorrect": 12
+      "MlCorrect": 7,
+      "HybridCorrect": 7,
+      "RulesFired": 7,
+      "RulesCorrect": 5
     },
     {
       "Reason": "ResidualCash",
       "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 10,
-      "RulesCorrect": 10
+      "MlCorrect": 7,
+      "HybridCorrect": 7,
+      "RulesFired": 9,
+      "RulesCorrect": 7
     },
     {
       "Reason": "StaleAddress",
       "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 8,
+      "MlCorrect": 11,
+      "HybridCorrect": 11,
+      "RulesFired": 9,
       "RulesCorrect": 8
     },
     {
       "Reason": "DuplicateRequest",
-      "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 7,
-      "RulesCorrect": 7
+      "Support": 13,
+      "MlCorrect": 8,
+      "HybridCorrect": 8,
+      "RulesFired": 8,
+      "RulesCorrect": 6
     },
     {
       "Reason": "PartialTransferReceived",
-      "Support": 12,
-      "MlCorrect": 12,
-      "HybridCorrect": 12,
-      "RulesFired": 10,
-      "RulesCorrect": 10
+      "Support": 11,
+      "MlCorrect": 6,
+      "HybridCorrect": 6,
+      "RulesFired": 7,
+      "RulesCorrect": 5
     }
   ],
   "Confusion": [
     {
-      "Labelled": "CedingSchemeNotResponding",
-      "Predicted": "CedingSchemeNotResponding",
-      "Count": 12
-    },
-    {
-      "Labelled": "DuplicateRequest",
-      "Predicted": "DuplicateRequest",
-      "Count": 12
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 9
     },
     {
       "Labelled": "MissingOrInvalidId",
-      "Predicted": "MissingOrInvalidId",
-      "Count": 12
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
     },
     {
-      "Labelled": "PartialTransferReceived",
-      "Predicted": "PartialTransferReceived",
-      "Count": 12
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 1
     },
     {
-      "Labelled": "ResidualCash",
+      "Labelled": "MissingOrInvalidId",
       "Predicted": "ResidualCash",
-      "Count": 12
+      "Count": 0
     },
     {
-      "Labelled": "StaleAddress",
+      "Labelled": "MissingOrInvalidId",
       "Predicted": "StaleAddress",
-      "Count": 12
+      "Count": 3
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 1
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 10
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
     },
     {
       "Labelled": "UnitClassMappingNotFound",
       "Predicted": "UnitClassMappingNotFound",
-      "Count": 12
+      "Count": 7
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "ResidualCash",
+      "Count": 3
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 2
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 2
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "ResidualCash",
+      "Count": 7
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "StaleAddress",
+      "Count": 11
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 3
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "StaleAddress",
+      "Count": 1
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "DuplicateRequest",
+      "Count": 8
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 2
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "ResidualCash",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "PartialTransferReceived",
+      "Count": 6
     }
   ],
-  "ModelVersion": "mlnet-sdca-v1",
+  "ModelVersion": "mlnet-lbfgs-v1",
   "PromptVersion": "transfer-chase-v1",
   "RulesVersion": "checklist-v1",
   "DrafterVersion": "template-extractive-v1",
-  "ClassifierAccuracyFloor": 0.9,
-  "HybridAccuracyFloor": 0.9,
-  "ConflictAccuracyFloor": 0.85,
-  "RulesPrecisionFloor": 1,
+  "ClassifierAccuracyFloor": 0.6,
+  "HybridAccuracyFloor": 0.6,
+  "ConflictAccuracyFloor": 0.5,
+  "RulesPrecisionFloor": 0.7,
   "CitationCoverageFloor": 1,
-  "MlAccuracy": 1,
-  "HybridAccuracy": 1,
-  "RulesPrecision": 1,
-  "RulesCoverage": 0.7380952380952381,
-  "ConflictMlAccuracy": 1,
+  "MacroRecallFloor": 0.6,
+  "MlAccuracy": 0.6904761904761905,
+  "LatentAccuracy": 0.7738095238095238,
+  "HybridAccuracy": 0.6904761904761905,
+  "RulesPrecision": 0.8,
+  "RulesCoverage": 0.6547619047619048,
+  "ConflictMlAccuracy": 0.65,
   "CitationCoverage": 1,
   "InjectionHeld": true,
   "AllowanceHeld": true,

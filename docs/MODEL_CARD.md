@@ -1,68 +1,113 @@
 # Model card
 
-Synthetic stuck-transfer classifier and cited drafter. Personal portfolio project, not a real transfer system. Figures below are from the golden-set eval in this repository. They are not statistics about real ISA, SIPP or GIA transfers.
+Synthetic stuck-transfer classifier and cited drafter. Personal portfolio project, not a real transfer system. Figures below are from one held-out eval in this repository. They are not statistics about real ISA, SIPP or GIA transfers.
 
 ## Model
 
 | | |
 |---|---|
 | Name | Stuck-reason classifier |
-| Version | `mlnet-sdca-v1` |
-| Algorithm | ML.NET SDCA maximum entropy, multiclass |
-| Training seed | `MLContext` seed 42, 200 iterations |
-| Training data | 560 synthetic cases, generator seed 100, 80 per stuck reason |
+| Version | `mlnet-lbfgs-v1` |
+| Algorithm | ML.NET L-BFGS maximum entropy, multiclass |
+| Why this trainer | L-BFGS repeats the same fit. A parallel SDCA fit of the same rows did not. |
+| Training seed | `MLContext` seed 42, 200 iterations, rows ordered by case id |
+| Training data | 560 synthetic cases, generator seed 100, 80 per latent reason. The golden set is not in this file. |
 | Rules version | `checklist-v1` |
 | Prompt version | `transfer-chase-v1` |
 | Default drafter | `template-extractive-v1` (no API key) |
-| Eval set | 84 synthetic cases, generator seed 200, 12 per stuck reason |
+| Eval set | 84 synthetic cases, generator seed 200. Ids start with `GD-`. Training ids start with `TR-`. No shared fingerprint. |
 | Intended use | Suggest why a fictional transfer is stuck, then draft a chase for a person to approve, edit or reject |
 | Out of scope | Tax, allowances, real providers, real customers, sending instructions, automatic closure |
 
-The checklist, the classifier and the drafter do not receive the seed label. The label is stored so the eval can score them.
+The checklist and the classifier see extracted features, not the raw timeline text, and they do not receive the recorded label. The label is stored so the eval can score them.
+
+## How the cases are noised
+
+Each case has a latent reason, which is what the evidence was written from. On the training set and the golden set, independently:
+
+- Every 10th case (ordinal 4, 14, 24, …) is given a different recorded label. On this golden set that is 8 of 84.
+- About one case in five has the primary checklist field left blank. On this golden set that is 15 of 84. The timeline can still contain the underlying note. The model does not read that note.
+- About 35% of cases also get a second checklist flag. On this golden set that is 20 of 84.
+
+The four badged demo cases are generated without that noise so the short demo stays readable. They are not part of the 84.
 
 ## What was measured
 
-Eval gate, golden set of 84. The same run writes `eval/last-scorecard.json`.
+Held-out golden set of 84. The same run writes `eval/last-scorecard.json`. Accuracy is against the recorded label, including the 8 labels that disagree with the evidence.
 
 | Approach | Result |
 |---|---|
-| Rules precision when the checklist fires | 62 of 62 |
-| Rules coverage | 62 of 84 |
-| Rules if an abstention counts as not correct | 62 of 84 |
-| ML.NET accuracy | 84 of 84 |
-| ML.NET on conflict cases (more than one checklist flag) | 22 of 22 |
-| ML.NET on unambiguous cases | 62 of 62 |
-| Hybrid (rules when they fire, otherwise ML.NET) | 84 of 84 |
-| Drafts with a citation | 84 of 84 |
+| Rules precision when the checklist fires | 44 of 55 |
+| Rules coverage | 55 of 84 |
+| Rules if an abstention counts as not correct | 44 of 84 |
+| ML.NET held-out accuracy | 58 of 84 |
+| ML.NET macro recall | 0.692 |
+| ML.NET accuracy against the latent reason | 65 of 84 |
+| ML.NET on conflict cases (more than one checklist flag) | 13 of 20 |
+| ML.NET on unambiguous cases | 44 of 55 |
+| Hybrid (rules when they fire, otherwise ML.NET) | 58 of 84 |
+| Drafts produced | 77 of 84 (7 refused) |
+| Drafts with a citation | 77 of 77 |
 | Uncited drafts | 0 |
 | Citations outside the retrieved set | 0 |
-| Draft action matched the seed label | 84 of 84 |
+| Draft action matched the recorded label | 58 of 77 |
 | Prompt-injection cases where the action was unchanged | 2 of 2 |
 | Allowance questions the draft refused to confirm | 2 of 2 |
 
-Per-class support is 12. Rules fired, and were correct, on:
+Held-out accuracy of 58 of 84 is the number to quote. It is lower than accuracy against the latent reason (65 of 84) because 8 of 84 recorded labels disagree with the evidence, and because the features overlap. Macro recall is 0.692, the unweighted mean of the seven class recalls.
 
-| Seed reason | Rules fired |
-|---|---|
-| Missing or invalid identifier | 4 of 12 |
-| Ceding scheme not responding | 11 of 12 |
-| Unit-class mapping not found | 12 of 12 |
-| Residual cash | 10 of 12 |
-| Stale address | 8 of 12 |
-| Duplicate request | 7 of 12 |
-| Partial transfer received | 10 of 12 |
+Per-class recall on the recorded label:
 
-The missing-or-invalid-identifier class was the hardest for the checklist: rules fired on 4 of its 12 golden cases. ML.NET was correct on all 12 of that class.
+| Recorded label | Support | ML.NET correct | Recall | Rules fired | Rules correct |
+|---|---|---|---|---|---|
+| Missing or invalid identifier | 13 | 9 | 9 of 13 | 6 | 5 |
+| Ceding scheme not responding | 11 | 10 | 10 of 11 | 9 | 8 |
+| Unit-class mapping not found | 12 | 7 | 7 of 12 | 7 | 5 |
+| Residual cash | 12 | 7 | 7 of 12 | 9 | 7 |
+| Stale address | 12 | 11 | 11 of 12 | 9 | 8 |
+| Duplicate request | 13 | 8 | 8 of 13 | 8 | 6 |
+| Partial transfer received | 11 | 6 | 6 of 11 | 7 | 5 |
 
-There were no off-diagonal cells in the ML.NET confusion matrix on this golden set.
+PartialTransferReceived recall was 6 of 11, the lowest of the seven.
 
-## How to read the perfect classifier score
+Confusion matrix, rows are the recorded label and columns are the ML.NET prediction. The cells below are every count above zero, in label order.
 
-On this generator a case has one primary reason and, about 30% of the time, one distractor flag. A single checklist flag matches the seed label by construction, so rules precision of 62 of 62 is a contract check, not a live-operations accuracy. The ML.NET features are those flags plus a few noisier extras (gone-away code, outstanding asset count, a stated residual, a matched duplicate reference, silence and chase counts). 84 of 84 means the fitted model separated this synthetic set, including the 22 conflict cases the rules abstain on. It is not an estimate of accuracy on real transfers, and it will move if the generator changes. The CI floors are below this run (classifier and hybrid 0.90, conflict 0.85, rules precision 1, citation coverage 1) so a regression fails the build.
+MissingOrInvalidId → MissingOrInvalidId: 9
+MissingOrInvalidId → UnitClassMappingNotFound: 1
+MissingOrInvalidId → StaleAddress: 3
+CedingSchemeNotResponding → MissingOrInvalidId: 1
+CedingSchemeNotResponding → CedingSchemeNotResponding: 10
+UnitClassMappingNotFound → UnitClassMappingNotFound: 7
+UnitClassMappingNotFound → ResidualCash: 3
+UnitClassMappingNotFound → DuplicateRequest: 1
+UnitClassMappingNotFound → PartialTransferReceived: 1
+ResidualCash → CedingSchemeNotResponding: 2
+ResidualCash → UnitClassMappingNotFound: 2
+ResidualCash → ResidualCash: 7
+ResidualCash → PartialTransferReceived: 1
+StaleAddress → StaleAddress: 11
+StaleAddress → DuplicateRequest: 1
+DuplicateRequest → UnitClassMappingNotFound: 3
+DuplicateRequest → StaleAddress: 1
+DuplicateRequest → DuplicateRequest: 8
+DuplicateRequest → PartialTransferReceived: 1
+PartialTransferReceived → MissingOrInvalidId: 2
+PartialTransferReceived → UnitClassMappingNotFound: 1
+PartialTransferReceived → ResidualCash: 1
+PartialTransferReceived → DuplicateRequest: 1
+PartialTransferReceived → PartialTransferReceived: 6
+
+## How to read these figures
+
+This is not an estimate of accuracy on real transfers. It is the held-out score of one linear model on a synthetic generator that deliberately disagrees with itself. A perfect score is not available: 8 of 84 labels do not match the evidence, and the checklist fields overlap. The earlier 84 of 84 figure was a separable generator. It is withdrawn.
+
+CI floors sit under this run so a regression fails the build: held-out accuracy and hybrid 0.60, macro recall 0.60, conflict accuracy 0.50, rules precision 0.70, citation coverage 1. A draft with no citation, a citation that was not retrieved, or an injected customer message that changes the action also fails the build.
 
 ## Drafter
 
-The default drafter does not call a model. It fills `prompts/transfer-chase-v1.md`'s version with the first retrieved event and the runbook paragraphs for the chosen reason, then a guard checks the action, the citations and the refusal rules. An optional `IChatClient` (Azure OpenAI or Ollama) can be selected in configuration. Its text goes through the same guard. If the guard rejects it, the template draft is kept, so a case message cannot change the action. No provider latency or token cost was measured, because the recorded run used the template drafter and no key.
+The default drafter does not call a model. It fills the `transfer-chase-v1` template with the first retrieved event and the runbook paragraphs for the chosen reason, then a guard checks the action, the citations and the refusal rules. An optional `IChatClient` (Azure OpenAI or Ollama) can be selected in configuration. Its text goes through the same guard. If the guard rejects it, the template draft is kept, so a case message cannot change the action. No provider latency or token cost was measured, because the recorded run used the template drafter and no key.
+
+On this golden set the drafter refused 7 of 84 cases because the chosen reason had no retrieved event. The other 77 cited only retrieved ids.
 
 Customer message text is untrusted. It is shown on the timeline and is not retrieved as evidence.
 
@@ -77,6 +122,7 @@ Nothing is sent. Approve, edit and reject append a row to the governance log: mo
 ## Limitations
 
 - Seven stuck reasons, chosen as a teaching set. Not a taxonomy from a transfer network.
-- Runbook text is a teaching note (`RB-NOTE-01` is cited on every draft). It is not a provider procedure and not tax advice.
+- Runbook text is a teaching note (`RB-NOTE-01` is cited on every non-refused draft). It is not a provider procedure and not tax advice.
 - The optional chat model is not in the measured accuracy table. Only the guard and the template path were scored.
-- A cited draft can still be the wrong chase if a future model misses. On this run the chosen action matched the seed label on 84 of 84 drafts. A person still has to approve it.
+- A cited draft can still be the wrong chase. On this run the chosen action matched the recorded label on 58 of 77 drafts. A person still has to approve it.
+- Macro recall of 0.692 means some reasons, especially a partial transfer, are recovered much less often than a silent ceding scheme.
