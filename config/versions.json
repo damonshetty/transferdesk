@@ -1,0 +1,11 @@
+{
+  "promptVersion": "transfer-chase-v1",
+  "modelVersion": "mlnet-sdca-v1",
+  "rulesVersion": "checklist-v1",
+  "drafterVersion": "template-extractive-v1",
+  "classifierAccuracyFloor": 0.9,
+  "hybridAccuracyFloor": 0.9,
+  "conflictAccuracyFloor": 0.85,
+  "rulesPrecisionFloor": 1.0,
+  "citationCoverageFloor": 1.0
+}

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.34" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TransferDesk.Core\TransferDesk.Core.csproj" />
+    <ProjectReference Include="..\TransferDesk.Ml\TransferDesk.Ml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\config\versions.json" Link="config\versions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\prompts\transfer-chase-v1.md" Link="prompts\transfer-chase-v1.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

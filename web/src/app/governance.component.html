@@ -1,0 +1,62 @@
+<header class="page-head">
+  <div>
+    <h1>Governance log</h1>
+    <p>Append-only. Each row is a model version, a prompt version, the evidence ids, the decision and the reviewer. The database rejects updates and deletes.</p>
+  </div>
+</header>
+
+@if (error) {
+  <p class="offline">{{ error }}</p>
+} @else if (!rows) {
+  <p class="loading">Loading the log…</p>
+} @else if (rows.length === 0) {
+  <p class="empty-panel">No decisions yet. Approve, edit or reject a draft and the line will appear here.</p>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Case</th>
+          <th>Decision</th>
+          <th>Reviewer</th>
+          <th>Action</th>
+          <th>Model</th>
+          <th>Prompt</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.id) {
+          <tr>
+            <td>{{ row.occurredLabel }}</td>
+            <td><a [routerLink]="['/cases', row.caseId]" class="case-link">{{ row.caseId }}</a></td>
+            <td>{{ row.decision }}</td>
+            <td>{{ row.reviewer }}</td>
+            <td>{{ row.actionLabel }}</td>
+            <td class="mono">{{ row.modelVersion }}</td>
+            <td class="mono">{{ row.promptVersion }}</td>
+            <td>
+              <button type="button" class="textish" (click)="toggle(row.id)">{{ row.evidenceIds.length }} ids</button>
+            </td>
+          </tr>
+          @if (openId === row.id) {
+            <tr class="detail-row">
+              <td colspan="8">
+                <p class="chips">
+                  @for (id of row.evidenceIds; track id) {
+                    <span class="cite">{{ id }}</span>
+                  }
+                </p>
+                @if (row.note) {
+                  <p>{{ row.note }}</p>
+                }
+                <pre>{{ row.draftText }}</pre>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+}
