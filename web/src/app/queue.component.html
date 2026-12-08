@@ -1,0 +1,81 @@
+@if (error) {
+  <p class="offline">{{ error }}</p>
+} @else if (!data) {
+  <p class="loading">Loading the queue…</p>
+} @else {
+  <header class="page-head">
+    <div>
+      <h1>Stuck transfers</h1>
+      <p>Fictional ISA, SIPP and GIA cases. The teaching SLA is 15 days. Nothing here is sent to a provider.</p>
+    </div>
+  </header>
+
+  <section class="tiles">
+    <article>
+      <span>Open</span>
+      <strong>{{ data.counts.open }}</strong>
+    </article>
+    <article class="over">
+      <span>Over the teaching SLA</span>
+      <strong>{{ data.counts.overdue }}</strong>
+    </article>
+    <article class="due">
+      <span>Due within 5 days</span>
+      <strong>{{ data.counts.dueSoon }}</strong>
+    </article>
+    <article>
+      <span>Draft refused</span>
+      <strong>{{ data.counts.refused }}</strong>
+    </article>
+  </section>
+
+  <div class="filters" role="tablist">
+    <button type="button" [class.on]="filter === 'all'" (click)="setFilter('all')">All {{ data.counts.total }}</button>
+    <button type="button" [class.on]="filter === 'overdue'" (click)="setFilter('overdue')">Overdue {{ data.counts.overdue }}</button>
+    <button type="button" [class.on]="filter === 'due'" (click)="setFilter('due')">Due soon {{ data.counts.dueSoon }}</button>
+    <button type="button" [class.on]="filter === 'open'" (click)="setFilter('open')">Still open {{ data.counts.open }}</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Case</th>
+          <th>Wrapper</th>
+          <th>Fictional ceding scheme</th>
+          <th>Why it is stuck</th>
+          <th>SLA ageing</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/cases', row.id]" class="case-link">{{ row.id }}</a>
+              <div class="sub">{{ row.clientMasked }}</div>
+              @if (tag(row.demoTag); as label) {
+                <span class="chip tag">{{ label }}</span>
+              }
+            </td>
+            <td>{{ row.wrapper }}<div class="sub">{{ row.method }}</div></td>
+            <td>{{ row.cedingScheme }}</td>
+            <td>
+              {{ row.chosenReasonLabel }}
+              <div class="sub">{{ row.chosenSource === 'Rules' ? 'Checklist' : 'ML.NET' }}</div>
+            </td>
+            <td>
+              <div [class]="'sla ' + row.slaBand">
+                <span class="bar"><span [style.width.%]="bar(row)"></span></span>
+                <span>{{ row.slaText }}</span>
+              </div>
+            </td>
+            <td><span class="status">{{ row.status }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">No cases in this filter.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

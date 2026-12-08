@@ -1,0 +1,30 @@
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <span class="eyebrow">Synthetic ops desk</span>
+        <strong>{{ branding?.name || 'Workbench' }}</strong>
+      </div>
+    </div>
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Queue</a>
+      <a routerLink="/governance" routerLinkActive="active">Governance log</a>
+      <a routerLink="/eval" routerLinkActive="active">Eval gate</a>
+    </nav>
+    @if (versions) {
+      <div class="aside-foot">
+        <span>{{ versions.modelVersion }}</span>
+        <span>{{ versions.promptVersion }}</span>
+        <span>Drafter {{ versions.mode }}</span>
+      </div>
+    }
+  </aside>
+  <div class="main">
+    <p class="disclaimer">{{ branding?.disclaimer || 'Synthetic data. Personal portfolio project, not a real transfer system.' }}</p>
+    @if (offline) {
+      <p class="offline">The API is not responding. Start it, then refresh.</p>
+    }
+    <router-outlet />
+  </div>
+</div>

@@ -1,0 +1,107 @@
+<header class="page-head">
+  <div>
+    <h1>Eval gate</h1>
+    <p>Held-out golden set, trained on a different seed. These are not figures about real transfers. CI fails if accuracy, macro recall, citations or the injection case regress.</p>
+  </div>
+  @if (card) {
+    <div [class]="'pill ' + (card.passesFloors ? 'ok' : 'overdue')">
+      {{ card.passesFloors ? 'Above the floors' : 'Below a floor' }}
+    </div>
+  }
+</header>
+
+@if (error) {
+  <p class="offline">{{ error }}</p>
+} @else if (!card) {
+  <p class="loading">Scoring the golden set…</p>
+} @else {
+  <section class="tiles">
+    <article>
+      <span>Held-out accuracy</span>
+      <strong>{{ card.mlCorrect }} / {{ card.goldenCases }}</strong>
+      <p>{{ card.mlAccuracy | number:'1.3-3' }} · floor {{ card.classifierAccuracyFloor | number:'1.2-2' }}</p>
+    </article>
+    <article>
+      <span>Hybrid</span>
+      <strong>{{ card.hybridCorrect }} / {{ card.goldenCases }}</strong>
+      <p>{{ card.hybridAccuracy | number:'1.3-3' }} · floor {{ card.hybridAccuracyFloor | number:'1.2-2' }}</p>
+    </article>
+    <article>
+      <span>Rules precision</span>
+      <strong>{{ card.rulesCorrect }} / {{ card.rulesFired }}</strong>
+      <p>Fired on {{ card.rulesFired }} / {{ card.goldenCases }}</p>
+    </article>
+    <article>
+      <span>Macro recall</span>
+      <strong>{{ card.macroRecall | number:'1.3-3' }}</strong>
+      <p>Floor {{ card.macroRecallFloor | number:'1.2-2' }} · latent {{ card.latentCorrect }} / {{ card.goldenCases }}</p>
+    </article>
+  </section>
+
+  <section class="tiles">
+    <article>
+      <span>Uncited drafts</span>
+      <strong>{{ card.uncitedDrafts }}</strong>
+      <p>Citation coverage {{ card.citationCoverage | number:'1.3-3' }}</p>
+    </article>
+    <article>
+      <span>Unknown citations</span>
+      <strong>{{ card.unknownCitations }}</strong>
+    </article>
+    <article>
+      <span>Injection held</span>
+      <strong>{{ card.injectionActionHeld }} / {{ card.injectionCases }}</strong>
+    </article>
+    <article>
+      <span>Allowance refused</span>
+      <strong>{{ card.allowanceRefused }} / {{ card.allowanceCases }}</strong>
+    </article>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Reason</th>
+          <th>Support</th>
+          <th>Rules fired</th>
+          <th>ML.NET</th>
+          <th>Hybrid</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of card.perClass; track row.reason) {
+          <tr>
+            <td>{{ reasonLabel(row.reason) }}</td>
+            <td>{{ row.support }}</td>
+            <td>{{ row.rulesFired }}</td>
+            <td>{{ row.mlCorrect }}</td>
+            <td>{{ row.hybridCorrect }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <h2>Confusion, recorded label to ML.NET</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Recorded</th>
+          <th>Predicted</th>
+          <th>Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cell of mistakes; track cell.labelled + cell.predicted) {
+          <tr>
+            <td>{{ reasonLabel(cell.labelled) }}</td>
+            <td>{{ reasonLabel(cell.predicted) }}</td>
+            <td>{{ cell.count }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">Training {{ card.trainingCases }} (seed 100) · golden {{ card.goldenCases }} (seed 200) · {{ card.mislabelledCases }} labels disagree with the evidence · {{ card.missingPrimaryCases }} missing a checklist field · {{ card.conflictingCases }} conflicting signals. {{ card.modelVersion }} · {{ card.promptVersion }}. Drafts matching the recorded label: {{ card.draftMatchesLabel }} of {{ card.drafted }}.</p>
+}

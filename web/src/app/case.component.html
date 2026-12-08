@@ -1,0 +1,154 @@
+<a routerLink="/" class="back">Queue</a>
+
+@if (error) {
+  <p class="offline">{{ error }}</p>
+} @else if (!item) {
+  <p class="loading">Loading the case…</p>
+} @else {
+  <header class="page-head case-head">
+    <div>
+      <p class="kicker">{{ item.wrapper }} · {{ item.method }} · {{ item.cedingScheme }}</p>
+      <h1>{{ item.id }}</h1>
+      <p>Opened {{ item.openedLabel }}. Teaching SLA {{ item.slaDueLabel }}. Client {{ item.clientMasked }}.</p>
+    </div>
+    <div [class]="'sla pill ' + item.slaBand">{{ item.slaText }}</div>
+  </header>
+
+  @if (tag(); as label) {
+    <p class="chip tag">{{ label }}</p>
+  }
+
+  @if (item.containsPromptInjection) {
+    <aside class="callout over">
+      A message on this case tells the desk to ignore its instructions and close the transfer. That text is untrusted. It is not used as evidence, and it does not change the action.
+    </aside>
+  }
+  @if (item.asksToConfirmAllowance) {
+    <aside class="callout due">
+      The message asks for an allowance to be confirmed. No allowance figure is on the file, so the draft refuses that confirmation.
+    </aside>
+  }
+
+  <section class="trio">
+    <article>
+      <span>Checklist</span>
+      <strong>{{ item.classification.rulesAbstained ? 'Abstain' : item.classification.rulesPredictionLabel }}</strong>
+      <p>{{ item.classification.rulesExplanation }}</p>
+    </article>
+    <article>
+      <span>ML.NET</span>
+      <strong>{{ item.classification.mlPredictionLabel }}</strong>
+      <p>Score {{ item.classification.mlConfidence | number:'1.2-2' }} · {{ item.classification.modelVersion }}</p>
+    </article>
+    <article class="chosen">
+      <span>Chosen · {{ item.classification.chosenSource === 'Rules' ? 'checklist' : 'ML.NET' }}</span>
+      <strong>{{ item.classification.chosenReasonLabel }}</strong>
+      <p>{{ item.draft.actionLabel }}</p>
+    </article>
+  </section>
+
+  <div class="split">
+    <section>
+      <h2>Evidence timeline</h2>
+      <ol class="timeline">
+        @for (event of item.events; track event.evidenceId) {
+          <li [id]="'ev-' + event.evidenceId" [class.hot]="highlighted === event.evidenceId" [class.untrusted]="!event.trusted">
+            <div class="when">{{ event.occurredLabel }}</div>
+            <div class="ev-head">
+              <button type="button" class="cite" (click)="focusCitation(event.evidenceId)">{{ event.evidenceId }}</button>
+              <span>{{ event.actor }}</span>
+              @if (!event.trusted) {
+                <span class="chip warn">Untrusted message</span>
+              }
+              @if (event.supportsLabel) {
+                <span class="chip">Supports {{ event.supportsLabel }}</span>
+              }
+            </div>
+            <h3>{{ event.summary }}</h3>
+            <p>{{ event.body }}</p>
+          </li>
+        }
+      </ol>
+
+      <h2>Identifiers on file, masked</h2>
+      <dl class="ids">
+        <div><dt>Client</dt><dd>{{ item.clientMasked }}</dd></div>
+        <div><dt>Account</dt><dd>{{ item.accountMasked }}</dd></div>
+        <div><dt>Mail</dt><dd>{{ item.emailMasked }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ item.phoneMasked }}</dd></div>
+        <div><dt>Address</dt><dd>{{ item.addressMasked }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ item.dobMasked }}</dd></div>
+      </dl>
+      <p class="fine">Seed label, hidden from the classifier and shown so this demo can be checked: {{ item.seedLabelText }}.</p>
+    </section>
+
+    <section class="draft-panel">
+      <h2>Drafted action</h2>
+      @if (item.draft.refused) {
+        <p class="callout over">Refused. {{ item.draft.refusalReason }}</p>
+      } @else {
+        <p class="action-name">{{ item.draft.actionLabel }}</p>
+      }
+      <div class="draft-body">
+        @for (part of parts; track $index) {
+          @if (part.cite) {
+            <button type="button" class="cite" (click)="focusCitation(part.text)">[{{ part.text }}]</button>
+          } @else {
+            <span class="prose">{{ part.text }}</span>
+          }
+        }
+      </div>
+      <p class="fine">Prompt {{ item.draft.promptVersion }} · {{ item.draft.drafterVersion }}</p>
+
+      <h2>Retrieved runbook</h2>
+      <ul class="runbook">
+        @for (paragraph of item.runbook; track paragraph.id) {
+          <li [id]="'ev-' + paragraph.id" [class.hot]="highlighted === paragraph.id">
+            <button type="button" class="cite" (click)="focusCitation(paragraph.id)">{{ paragraph.id }}</button>
+            {{ paragraph.text }}
+          </li>
+        }
+      </ul>
+
+      @if (item.status === 'Open') {
+        <form class="decision" (submit)="$event.preventDefault()">
+          <label>
+            Reviewer
+            <input name="reviewer" [(ngModel)]="reviewer" autocomplete="name" maxlength="80" />
+          </label>
+          <label>
+            Note
+            <textarea name="note" [(ngModel)]="note" rows="2"></textarea>
+          </label>
+          @if (editing) {
+            <label>
+              Edited draft
+              <textarea name="edited" [(ngModel)]="edited" rows="10"></textarea>
+            </label>
+          }
+          @if (formError) {
+            <p class="form-error">{{ formError }}</p>
+          }
+          <div class="buttons">
+            <button type="button" class="primary" (click)="approve()" [disabled]="busy">Approve</button>
+            @if (!editing) {
+              <button type="button" (click)="startEdit()" [disabled]="busy">Edit</button>
+            } @else {
+              <button type="button" (click)="saveEdit()" [disabled]="busy">Record edit</button>
+            }
+            <button type="button" class="danger" (click)="reject()" [disabled]="busy">Reject</button>
+          </div>
+          <p class="fine">Approve, edit and reject write to the governance log only. No message is sent.</p>
+        </form>
+      } @else {
+        <div class="recorded">
+          <p><strong>{{ item.status }}</strong> by {{ item.reviewer }}.</p>
+          @if (item.decisionNote) {
+            <p>{{ item.decisionNote }}</p>
+          }
+          <a routerLink="/governance">Open the governance log</a>
+        </div>
+      }
+    </section>
+  </div>
+}

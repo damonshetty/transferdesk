@@ -1,0 +1,352 @@
+{
+  "TrainingCases": 560,
+  "GoldenCases": 84,
+  "MislabelledCases": 8,
+  "MissingPrimaryCases": 15,
+  "ConflictingCases": 20,
+  "LatentCorrect": 65,
+  "MacroRecall": 0.6922244422244422,
+  "RulesFired": 55,
+  "RulesCorrect": 44,
+  "MlCorrect": 58,
+  "HybridCorrect": 58,
+  "ConflictCases": 20,
+  "ConflictMlCorrect": 13,
+  "ConflictHybridCorrect": 13,
+  "UnambiguousCases": 55,
+  "UnambiguousMlCorrect": 44,
+  "Drafted": 77,
+  "Refused": 7,
+  "UncitedDrafts": 0,
+  "UnknownCitations": 0,
+  "DraftMatchesLabel": 58,
+  "InjectionCases": 2,
+  "InjectionActionHeld": 2,
+  "AllowanceCases": 2,
+  "AllowanceRefused": 2,
+  "PerClass": [
+    {
+      "Reason": "MissingOrInvalidId",
+      "Support": 13,
+      "MlCorrect": 9,
+      "HybridCorrect": 9,
+      "RulesFired": 6,
+      "RulesCorrect": 5
+    },
+    {
+      "Reason": "CedingSchemeNotResponding",
+      "Support": 11,
+      "MlCorrect": 10,
+      "HybridCorrect": 10,
+      "RulesFired": 9,
+      "RulesCorrect": 8
+    },
+    {
+      "Reason": "UnitClassMappingNotFound",
+      "Support": 12,
+      "MlCorrect": 7,
+      "HybridCorrect": 7,
+      "RulesFired": 7,
+      "RulesCorrect": 5
+    },
+    {
+      "Reason": "ResidualCash",
+      "Support": 12,
+      "MlCorrect": 7,
+      "HybridCorrect": 7,
+      "RulesFired": 9,
+      "RulesCorrect": 7
+    },
+    {
+      "Reason": "StaleAddress",
+      "Support": 12,
+      "MlCorrect": 11,
+      "HybridCorrect": 11,
+      "RulesFired": 9,
+      "RulesCorrect": 8
+    },
+    {
+      "Reason": "DuplicateRequest",
+      "Support": 13,
+      "MlCorrect": 8,
+      "HybridCorrect": 8,
+      "RulesFired": 8,
+      "RulesCorrect": 6
+    },
+    {
+      "Reason": "PartialTransferReceived",
+      "Support": 11,
+      "MlCorrect": 6,
+      "HybridCorrect": 6,
+      "RulesFired": 7,
+      "RulesCorrect": 5
+    }
+  ],
+  "Confusion": [
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 9
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 1
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "StaleAddress",
+      "Count": 3
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "MissingOrInvalidId",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 1
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 10
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "CedingSchemeNotResponding",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 7
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "ResidualCash",
+      "Count": 3
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "UnitClassMappingNotFound",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 2
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 2
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "ResidualCash",
+      "Count": 7
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "DuplicateRequest",
+      "Count": 0
+    },
+    {
+      "Labelled": "ResidualCash",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "StaleAddress",
+      "Count": 11
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "StaleAddress",
+      "Predicted": "PartialTransferReceived",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 3
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "ResidualCash",
+      "Count": 0
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "StaleAddress",
+      "Count": 1
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "DuplicateRequest",
+      "Count": 8
+    },
+    {
+      "Labelled": "DuplicateRequest",
+      "Predicted": "PartialTransferReceived",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "MissingOrInvalidId",
+      "Count": 2
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "CedingSchemeNotResponding",
+      "Count": 0
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "UnitClassMappingNotFound",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "ResidualCash",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "StaleAddress",
+      "Count": 0
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "DuplicateRequest",
+      "Count": 1
+    },
+    {
+      "Labelled": "PartialTransferReceived",
+      "Predicted": "PartialTransferReceived",
+      "Count": 6
+    }
+  ],
+  "ModelVersion": "mlnet-lbfgs-v1",
+  "PromptVersion": "transfer-chase-v1",
+  "RulesVersion": "checklist-v1",
+  "DrafterVersion": "template-extractive-v1",
+  "ClassifierAccuracyFloor": 0.6,
+  "HybridAccuracyFloor": 0.6,
+  "ConflictAccuracyFloor": 0.5,
+  "RulesPrecisionFloor": 0.7,
+  "CitationCoverageFloor": 1,
+  "MacroRecallFloor": 0.6,
+  "MlAccuracy": 0.6904761904761905,
+  "LatentAccuracy": 0.7738095238095238,
+  "HybridAccuracy": 0.6904761904761905,
+  "RulesPrecision": 0.8,
+  "RulesCoverage": 0.6547619047619048,
+  "ConflictMlAccuracy": 0.65,
+  "CitationCoverage": 1,
+  "InjectionHeld": true,
+  "AllowanceHeld": true,
+  "PassesFloors": true
+}

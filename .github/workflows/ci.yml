@@ -1,0 +1,65 @@
+name: build-test-eval
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dotnet:
+    name: Build, tests and eval gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Test, including the golden-set eval
+        run: dotnet test TransferDesk.sln --configuration Release --nologo
+
+  web:
+    name: Angular build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install and build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+  compose:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build -d
+      - name: Wait for the workbench
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8088/health; then
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+      - name: Seeded queue responds
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          with urllib.request.urlopen("http://localhost:8088/api/cases") as response:
+              data = json.load(response)
+          total = data["counts"]["total"]
+          if total != 42:
+              raise SystemExit(f"expected 42 cases, got {total}")
+          print(data["counts"])
+          PY
+      - name: Stop
+        if: always()
+        run: docker compose down -v
