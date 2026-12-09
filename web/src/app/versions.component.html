@@ -1,0 +1,58 @@
+<header class="page-head">
+  <div>
+    <h1>Versions</h1>
+    <p>Prompt and model versions, the SHA-256 of each file, the eval this process actually ran, and who promoted or rejected the change.</p>
+  </div>
+</header>
+
+@if (error) {
+  <p class="offline">{{ error }}</p>
+} @else if (!history) {
+  <p class="loading">Scoring the fixed set…</p>
+} @else {
+  <p class="fine">{{ history.promotionRule }}</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Kind</th>
+          <th>SHA-256</th>
+          <th>Eval</th>
+          <th>Decision</th>
+          <th>Who</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of history.records; track row.id) {
+          <tr>
+            <td class="mono">{{ row.version }}</td>
+            <td>{{ row.kind }}</td>
+            <td>
+              <div class="hash">{{ row.sha256 }}</div>
+              <div class="sub">{{ row.hashOf }}</div>
+            </td>
+            <td>
+              <span [class]="'chip ' + (row.evalStatus === 'ran' ? 'ok' : 'idle')">{{ row.evalStatus }}</span>
+              @if (row.evalSummary) {
+                <p class="fine">{{ row.evalSummary }}</p>
+              }
+              @if (row.beatsTemplate === false) {
+                <p class="fine">Does not beat the template.</p>
+              }
+              @if (row.beatsTemplate === true) {
+                <p class="fine">Beats the template on the draft scorecard.</p>
+              }
+            </td>
+            <td><span [class]="'chip ' + (row.outcome === 'promoted' ? 'ok' : 'warn')">{{ row.outcome }}</span></td>
+            <td>{{ row.decidedBy }}<div class="sub">{{ row.decidedOn }}</div></td>
+          </tr>
+          <tr class="detail-row">
+            <td colspan="6">{{ row.note }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">The seeded challenger is a fixed script, scored in this process. It is not a hosted model. <a routerLink="/eval" fragment="drafts">Open the draft scorecard</a>. <a routerLink="/about">Model card and risk register</a>.</p>
+}

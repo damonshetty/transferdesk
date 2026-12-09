@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DeskApi } from './desk-api.service';
-import { CaseDetail, demoLabel, presentDraft, splitBody } from './models';
+import { CaseDetail, demoLabel, money, presentDraft, splitBody, tokenLine } from './models';
 
 @Component({
   selector: 'app-case',
@@ -43,6 +43,14 @@ export class CaseComponent implements OnInit {
 
   tag(): string | null {
     return demoLabel(this.item?.demoTag ?? null);
+  }
+
+  cost(value: number | null | undefined): string {
+    return money(value);
+  }
+
+  tokens(): string {
+    return tokenLine(this.item?.draft.inputTokens, this.item?.draft.outputTokens);
   }
 
   load(id: string): void {

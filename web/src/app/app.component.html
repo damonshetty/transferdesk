@@ -11,12 +11,19 @@
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Queue</a>
       <a routerLink="/governance" routerLinkActive="active">Governance log</a>
       <a routerLink="/eval" routerLinkActive="active">Eval gate</a>
+      <a routerLink="/versions" routerLinkActive="active">Versions</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
     </nav>
-    @if (versions) {
+    @if (versions || drafter) {
       <div class="aside-foot">
-        <span>{{ versions.modelVersion }}</span>
-        <span>{{ versions.promptVersion }}</span>
-        <span>Drafter {{ versions.mode }}</span>
+        @if (versions) {
+          <span>{{ versions.modelVersion }}</span>
+          <span>{{ versions.promptVersion }}</span>
+        }
+        <span>Provider {{ drafter?.serving || versions?.mode }}</span>
+        @if (drafter) {
+          <span>{{ money(drafter.estimatedCostUsdToday) }} today</span>
+        }
       </div>
     }
   </aside>

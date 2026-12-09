@@ -1,0 +1,46 @@
+<header class="page-head">
+  <div>
+    <h1>About</h1>
+    <p>Synthetic data. Personal portfolio project, not a real transfer system. The model card and the risk register are the same files as in the repository.</p>
+  </div>
+</header>
+
+<p class="fine">Case decisions are in the <a routerLink="/governance">governance log</a>. Prompt and model versions are on <a routerLink="/versions">Versions</a>.</p>
+
+@if (error) {
+  <p class="offline">{{ error }}</p>
+}
+
+<section id="model-card" class="doc">
+  <h2>Model card</h2>
+  @if (!modelCard) {
+    <p class="loading">Loading the model card…</p>
+  } @else {
+    @for (block of modelCard; track $index) {
+      @switch (block.tag) {
+        @case ('h1') { <h3>{{ block.text }}</h3> }
+        @case ('h2') { <h3>{{ block.text }}</h3> }
+        @case ('h3') { <h3>{{ block.text }}</h3> }
+        @case ('pre') { <pre>{{ block.text }}</pre> }
+        @default { <p>{{ block.text }}</p> }
+      }
+    }
+  }
+</section>
+
+<section id="risk-register" class="doc">
+  <h2>Risk register</h2>
+  @if (!risks) {
+    <p class="loading">Loading the risk register…</p>
+  } @else {
+    @for (block of risks; track $index) {
+      @switch (block.tag) {
+        @case ('h1') { <h3>{{ block.text }}</h3> }
+        @case ('h2') { <h3>{{ block.text }}</h3> }
+        @case ('h3') { <h3>{{ block.text }}</h3> }
+        @case ('pre') { <pre>{{ block.text }}</pre> }
+        @default { <p>{{ block.text }}</p> }
+      }
+    }
+  }
+</section>

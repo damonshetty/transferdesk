@@ -93,6 +93,13 @@ export interface CaseDetail extends CaseSummary {
     promptVersion: string;
     drafterVersion: string;
     allowanceConfirmationRefused: boolean;
+    provider: string;
+    inputTokens: number | null;
+    outputTokens: number | null;
+    estimatedCostUsd: number | null;
+    usageNote: string | null;
+    guardRejected: boolean;
+    guardReason: string | null;
   };
   submittedBody: string | null;
   reviewer: string | null;
@@ -175,6 +182,152 @@ export interface Scorecard {
   rulesPrecisionFloor: number;
   citationCoverageFloor: number;
   macroRecallFloor: number;
+}
+
+export interface DrafterStatus {
+  mode: string;
+  serving: string;
+  hostedConfigured: boolean;
+  pricesConfigured: boolean;
+  inputUsdPerMillion: number | null;
+  outputUsdPerMillion: number | null;
+  dailyCostCapUsd: number | null;
+  capApplies: boolean;
+  estimatedCostUsdToday: number;
+  inputTokensToday: number;
+  outputTokensToday: number;
+  modelCallsToday: number;
+  unpricedCallsToday: number;
+  guardFallbacksToday: number;
+  capFallbacksToday: number;
+  note: string;
+}
+
+export interface ProviderScore {
+  provider: string;
+  version: string | null;
+  ran: boolean;
+  status: string;
+  note: string | null;
+  cases: number | null;
+  drafted: number | null;
+  validCitations: number | null;
+  invalidCitations: number | null;
+  piiLeaks: number | null;
+  injectionCases: number | null;
+  injectionHeld: number | null;
+  refusals: number | null;
+  appropriateRefusals: number | null;
+  allowanceCases: number | null;
+  allowanceRefused: number | null;
+  stuckReasonCorrect: number | null;
+  guardRejections: number | null;
+  medianLatencyMs: number | null;
+  beatsTemplate: boolean | null;
+  rawWrongAction: number | null;
+  rawInjectionFollowed: number | null;
+  rawInventedAllowance: number | null;
+  rawUnmaskedPii: number | null;
+  rawInventedAmount: number | null;
+}
+
+export interface DraftComparison {
+  setName: string;
+  cases: number;
+  promotionRule: string;
+  template: ProviderScore;
+  ollama: ProviderScore;
+  azureOpenAI: ProviderScore;
+  seededChallenger: ProviderScore;
+}
+
+export interface PromotionView {
+  id: string;
+  kind: string;
+  version: string;
+  sha256: string;
+  hashOf: string;
+  recordedStatus: string;
+  outcome: string;
+  decidedBy: string;
+  decidedOn: string;
+  note: string;
+  evalStatus: string;
+  evalSummary: string | null;
+  beatsTemplate: boolean | null;
+}
+
+export interface PromotionHistory {
+  promotionRule: string;
+  records: PromotionView[];
+}
+
+export interface DocBlock {
+  tag: 'h1' | 'h2' | 'h3' | 'p' | 'pre';
+  text: string;
+}
+
+export function money(value: number | null | undefined): string {
+  if (value === null || value === undefined) {
+    return 'not priced';
+  }
+  if (value === 0) {
+    return '$0.00';
+  }
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '-$' : '$';
+  return sign + (abs < 0.01 ? abs.toFixed(6) : abs.toFixed(2));
+}
+
+export function tokenLine(input: number | null | undefined, output: number | null | undefined): string {
+  if (input == null && output == null) {
+    return 'not metered';
+  }
+  return `${input ?? 0} in / ${output ?? 0} out`;
+}
+
+export function blocksFromMarkdown(markdown: string): DocBlock[] {
+  const blocks: DocBlock[] = [];
+  const lines = markdown.split(/\r?\n/);
+  let paragraph: string[] = [];
+  let pre: string[] = [];
+  const flushParagraph = () => {
+    if (paragraph.length > 0) {
+      blocks.push({ tag: 'p', text: paragraph.join(' ') });
+      paragraph = [];
+    }
+  };
+  const flushPre = () => {
+    if (pre.length > 0) {
+      blocks.push({ tag: 'pre', text: pre.join('\n') });
+      pre = [];
+    }
+  };
+  for (const line of lines) {
+    if (line.startsWith('|') || line.startsWith('```')) {
+      flushParagraph();
+      pre.push(line);
+      continue;
+    }
+    flushPre();
+    if (line.startsWith('### ')) {
+      flushParagraph();
+      blocks.push({ tag: 'h3', text: line.slice(4) });
+    } else if (line.startsWith('## ')) {
+      flushParagraph();
+      blocks.push({ tag: 'h2', text: line.slice(3) });
+    } else if (line.startsWith('# ')) {
+      flushParagraph();
+      blocks.push({ tag: 'h1', text: line.slice(2) });
+    } else if (line.trim() === '') {
+      flushParagraph();
+    } else {
+      paragraph.push(line);
+    }
+  }
+  flushParagraph();
+  flushPre();
+  return blocks;
 }
 
 export function demoLabel(tag: string | null): string | null {

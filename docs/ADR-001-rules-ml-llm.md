@@ -22,7 +22,7 @@ The default demo has no API key, so the recorded comparison cannot depend on a h
 
 **ML.NET (`mlnet-lbfgs-v1`).** L-BFGS maximum entropy trained only on the 560-case training file (`MLContext` seed 42, rows ordered by id). Features are the checklist flags plus noisier extras the rules ignore: gone-away code, outstanding asset count, whether a residual amount is stated, whether a duplicate reference matched, days since the ceding scheme replied, chase count, wrapper and method. Those extras overlap between reasons. The model always returns one reason. L-BFGS is used because a parallel SDCA fit of the same rows did not repeat.
 
-**LLM.** `prompts/transfer-chase-v1.md` can be sent to Azure OpenAI or Ollama through `IChatClient`. In the default mode that prompt is the version id of a template drafter and no model is called. The LLM is not allowed to choose the action. A guard rejects a response whose action is not the classified action, whose citations are missing or not in the retrieved set, or which confirms an allowance or follows instructions from a case message. A rejected response is replaced by the template draft.
+**LLM.** `prompts/transfer-chase-v1.md` can be sent to Azure OpenAI or Ollama through `IChatClient`. In the default mode that prompt is the version id of a template drafter and no model is called. The LLM is not allowed to choose the action. A guard rejects a response whose action is not the classified action, whose citations are missing or not in the retrieved set, which confirms an allowance, which states an amount that was not retrieved, which leaves personal data unmasked, or which follows instructions from a case message. A rejected response is replaced by the template draft. A daily cost cap does the same when the estimated spend for the process day is already at the cap, or when prices are unset and the cap cannot be checked. An LLM replaces the template only when a draft scorecard on the golden set says it beats the template and a person signs off. The seeded scripted challenger does not.
 
 ## Measured comparison
 
@@ -54,7 +54,7 @@ Use the hybrid, and do not pretend it beat the linear model.
 - When the checklist conflicts or is empty, use ML.NET. On this run that was 13 of 20 conflict cases.
 - Overall the hybrid and ML.NET both scored 58 of 84. Rules alone, counting an abstention as not correct, scored 44 of 84. The hybrid did not lose accuracy on this set, and it keeps an explanation on the unambiguous cases.
 - Let the drafter, template by default, write the chase from retrieved events and runbook paragraphs only. Cite them. Refuse without them.
-- An LLM may draft only behind the guard, and only when configuration selects Azure OpenAI or Ollama. It does not classify, and it does not record a decision.
+- An LLM may draft only behind the guard, and only when configuration selects Azure OpenAI or Ollama. It does not classify, and it does not record a decision. It replaces the template only if the draft scorecard says it beats the template and a person signs off. Otherwise the template stays.
 - A person approves, edits or rejects. The governance log stores the model version, the prompt version, the evidence ids, the decision and the reviewer.
 
 A pure LLM classifier was not adopted: it was not measured, it would be free to ignore the checklist, and the injection case is there to stop a case message changing the action.
@@ -63,7 +63,7 @@ A pure LLM classifier was not adopted: it was not measured, it would be free to 
 
 - The CI eval fails if held-out accuracy or hybrid accuracy drops below 0.60, macro recall below 0.60, conflict accuracy below 0.50, rules precision below 0.70, a draft is uncited, a citation was not retrieved, or an injected customer message changes the action.
 - 58 of 84 is the held-out accuracy against noisy labels. 65 of 84 is the same model against the latent reason. Neither figure is a live transfer accuracy.
-- Retraining is "run L-BFGS on the synthetic training seed and ship a new `modelVersion`". There is no model registry beyond the version file and this eval.
+- Retraining is "run L-BFGS on the synthetic training seed and ship a new `modelVersion`". Versions are the prompt file, the classifier recipe and the drafter id, with a history of who accepted or rejected a change. Fitted weights are not saved.
 - The runbook stays a teaching note. The product stays an operations checklist, not tax or allowance advice.
 
 ## Alternatives rejected

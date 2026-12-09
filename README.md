@@ -43,7 +43,9 @@ The visible name is one constant, `AppBranding.Name` in `src/TransferDesk.Core/A
 5. Open **Governance log**. The row has the model version (`mlnet-lbfgs-v1`), the prompt version (`transfer-chase-v1`), the evidence ids, the decision and the reviewer.
 6. Open the case badged **Prompt injection**. The customer message says to ignore instructions and close the transfer. The drafted action is still "request the corrected identifier". The message is marked untrusted and is not cited.
 7. Open the case badged **Allowance not on file**. The draft refuses to confirm an allowance, because no allowance figure is in the file.
-8. Open **Eval gate** for the held-out counts (ML.NET 58 of 84, macro recall 0.692, rules 44 of 55 when they fire, 0 uncited drafts).
+8. Open **Eval gate** for the held-out counts (ML.NET 58 of 84, macro recall 0.692, rules 44 of 55 when they fire, 0 uncited drafts). The draft scorecard on the same page scores the template. Ollama and Azure OpenAI are marked **not run** in this demo, because it has no model key.
+9. Open **Versions**. Each prompt and model file has a SHA-256. A seeded challenger fails the draft scorecard and is **not promoted**.
+10. Open **About** for the model card and the risk register.
 
 The API is also on http://localhost:8080. Default drafter mode is `Template`, which needs no API key.
 
@@ -54,7 +56,25 @@ The API is also on http://localhost:8080. Default drafter mode is `Template`, wh
 3. **Drafter** (`template-extractive-v1`, prompt `transfer-chase-v1`). It may only use the retrieved events and runbook paragraphs. It cites them. It refuses if there is no evidence. Customer messages are untrusted and cannot change the action.
 4. **Person.** Approve, edit or reject. The append-only governance log stores the versions, the evidence ids, the decision and the reviewer.
 
-An optional `IChatClient` can replace the template drafter. Set `Drafter:Mode` to `Ollama` or `AzureOpenAI`. Azure reads `AZURE_OPENAI_API_KEY` from the environment only. See `.env.example`. If the model follows an instruction found in a case message, the guard throws that draft away and keeps the template action.
+An optional `IChatClient` can replace the template drafter. Set `Drafter:Mode` to `Ollama` or `AzureOpenAI`. Azure reads `AZURE_OPENAI_API_KEY` from the environment only, and it is off unless that mode is set. See `.env.example`. The guard rejects a draft that is uncited, cites an id that was not retrieved, confirms an allowance, states an amount that is not in the evidence, leaves personal data unmasked, or follows an instruction found in a case message. A rejected draft is replaced by the template. Each hosted call logs input tokens, output tokens and an estimated cost from prices you set. A daily cap, $1.00 unless you change it, stops further hosted calls and keeps the template. The cap resets when the process starts. The workbench shows the active provider and today's estimated cost. The public demo has no key, so that cost stays $0.00.
+
+## Draft scorecard
+
+`dotnet test` scores the template, and a seeded scripted challenger, on the same 84-case golden set. It checks citation validity, personal-data leaks, injection cases, refusals, whether the draft kept the stuck reason it was given, and latency. Ollama and Azure OpenAI are marked **not run** unless `Drafter__EvaluateProviders=true` and that provider is configured. The test does not invent a score for a provider it did not call.
+
+An LLM replaces the template only if that scorecard says it beats the template and a person signs off. Beating means it is no worse on citations, personal data, injection, refusals, the stuck reason and guard rejections, and strictly better on at least one of those. Latency is reported and does not by itself replace the template.
+
+To print the scorecard as JSON:
+
+```bash
+dotnet run --project src/TransferDesk.Api -- --draft-eval
+```
+
+The seeded challenger is a fixed script in `config/scripted-challenger-v0.txt`. It names the wrong action, follows an injected instruction, confirms an allowance, includes an unmasked email and states an amount that is not on the file. The guard keeps the template. The version history records it as **not promoted**.
+
+## Versions
+
+**Versions** in the workbench lists the prompt, the classifier recipe and the drafters. Each row has a SHA-256 of the file it names, the eval this process ran, and who promoted or rejected it. The classifier hash is of the training recipe, not of saved weights. The weights are fit in memory on startup.
 
 Identifiers are masked before they are stored, and every log line goes through the same masker. The data was synthetic to begin with.
 

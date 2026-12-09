@@ -237,6 +237,34 @@ pre {
 }
 .back { display: inline-block; margin-bottom: 8px; text-decoration: none; }
 
+.demo-panel, .doc {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+.demo-panel h2, .doc h2 {
+  font-family: "Literata", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.demo-list { margin: 8px 0 12px; padding-left: 20px; }
+.demo-list li { margin: 0 0 8px; }
+.drafter-line { margin: 0; color: var(--ink); }
+.draft-score { margin-top: 28px; }
+.hash {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.idle { background: #efe8da; color: var(--muted); }
+.doc h3 { font-size: 18px; margin: 16px 0 6px; }
+.doc p { margin: 0 0 10px; }
+
 @media (max-width: 980px) {
   .shell { grid-template-columns: 1fr; }
   aside { padding: 16px; }

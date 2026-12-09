@@ -60,7 +60,7 @@ public sealed class TemplateDrafter : IActionDrafter
         body.Append($"Citations: {string.Join(", ", citations)}");
 
         var text = body.ToString().Trim();
-        var verdict = DraftGuard.Check(text, Actions.For(reason), retrieved);
+        var verdict = DraftGuard.Check(text, Actions.For(reason), retrieved, secrets);
         if (!verdict.Accept)
         {
             return Task.FromResult(Refuse(reason, verdict.Reason ?? "The template draft failed the citation guard."));
@@ -75,7 +75,9 @@ public sealed class TemplateDrafter : IActionDrafter
             Citations = citations,
             PromptVersion = _versions.PromptVersion,
             DrafterVersion = _versions.DrafterVersion,
-            AllowanceConfirmationRefused = transferCase.AsksToConfirmAllowance
+            AllowanceConfirmationRefused = transferCase.AsksToConfirmAllowance,
+            Provider = "Template",
+            EstimatedCostUsd = 0m
         });
     }
 
@@ -89,6 +91,8 @@ public sealed class TemplateDrafter : IActionDrafter
         Citations = [],
         PromptVersion = _versions.PromptVersion,
         DrafterVersion = _versions.DrafterVersion,
-        AllowanceConfirmationRefused = false
+        AllowanceConfirmationRefused = false,
+        Provider = "Template",
+        EstimatedCostUsd = 0m
     };
 }

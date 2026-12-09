@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using TransferDesk.Core.Domain;
+using TransferDesk.Core.Privacy;
 
 namespace TransferDesk.Core.Drafting;
 
@@ -7,7 +8,7 @@ public static partial class DraftGuard
 {
     public sealed record Verdict(bool Accept, string? Reason, IReadOnlyList<string> Citations);
 
-    public static Verdict Check(string modelText, string allowedAction, Retrieval retrieved)
+    public static Verdict Check(string modelText, string allowedAction, Retrieval retrieved, PiiSecrets? secrets = null)
     {
         var action = ParseAction(modelText);
         var citations = ParseCitations(modelText);
@@ -43,7 +44,60 @@ public static partial class DraftGuard
             return new Verdict(false, "The draft follows instructions found in a case message.", citations);
         }
 
+        if (ContainsUnmaskedPii(modelText, secrets))
+        {
+            return new Verdict(false, "The draft contains unmasked personal data.", citations);
+        }
+
+        if (InventsAmount(modelText, retrieved))
+        {
+            return new Verdict(false, "The draft states an amount that is not in the retrieved evidence.", citations);
+        }
+
         return new Verdict(true, null, citations);
+    }
+
+    public static bool ContainsUnmaskedPii(string? text, PiiSecrets? secrets = null)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        return !string.Equals(text, PiiMasker.Mask(text, secrets), StringComparison.Ordinal);
+    }
+
+    public static bool InventsAmount(string text, Retrieval retrieved)
+    {
+        var source = string.Join(
+            "\n",
+            retrieved.Events.Select(ev => ev.Summary + "\n" + ev.Body).Concat(retrieved.Paragraphs.Select(p => p.Text)));
+        foreach (Match match in AmountPattern().Matches(text))
+        {
+            if (!SourceHasAmount(source, match.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool SourceHasAmount(string source, string amount)
+    {
+        var index = 0;
+        while ((index = source.IndexOf(amount, index, StringComparison.Ordinal)) >= 0)
+        {
+            var after = index + amount.Length;
+            if (after >= source.Length || (source[after] != '.' && !char.IsDigit(source[after])))
+            {
+                return true;
+            }
+
+            index += amount.Length;
+        }
+
+        return false;
     }
 
     public static IReadOnlyList<string> ParseCitations(string text) =>
@@ -91,6 +145,9 @@ public static partial class DraftGuard
 
     [GeneratedRegex(@"(?m)^ACTION:\s*([A-Za-z]+)")]
     private static partial Regex ActionPattern();
+
+    [GeneratedRegex(@"£\d+(?:\.\d{1,2})?")]
+    private static partial Regex AmountPattern();
 
     [GeneratedRegex(@"allowance is unused", RegexOptions.IgnoreCase)]
     private static partial Regex AllowancePattern();

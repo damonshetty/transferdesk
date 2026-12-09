@@ -1,0 +1,11 @@
+mlnet-lbfgs-v1
+Algorithm: ML.NET L-BFGS maximum entropy, multiclass.
+MLContext seed: 42
+Maximum iterations: 200
+History size: 50
+Optimization tolerance: 1e-7
+Training generator seed: 100
+Cases per latent reason: 80
+Rows ordered by case id.
+Weights are fit in memory when the process starts and are not saved.
+This file is the recipe that is hashed. It is not a copy of the fitted weights.

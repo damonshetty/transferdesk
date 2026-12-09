@@ -30,7 +30,20 @@ public sealed class OllamaChatClient : IChatClient
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<OllamaResponse>(cancellationToken);
         var text = body?.Message?.Content ?? "";
-        return new ChatResponse(new ChatMessage(ChatRole.Assistant, text));
+        var chat = new ChatResponse(new ChatMessage(ChatRole.Assistant, text));
+        if (body?.PromptEvalCount is not null || body?.EvalCount is not null)
+        {
+            var input = body.PromptEvalCount ?? 0;
+            var output = body.EvalCount ?? 0;
+            chat.Usage = new UsageDetails
+            {
+                InputTokenCount = input,
+                OutputTokenCount = output,
+                TotalTokenCount = input + output
+            };
+        }
+
+        return chat;
     }
 
     public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
@@ -68,5 +81,11 @@ public sealed class OllamaChatClient : IChatClient
     private sealed class OllamaResponse
     {
         public OllamaMessage? Message { get; set; }
+
+        [JsonPropertyName("prompt_eval_count")]
+        public int? PromptEvalCount { get; set; }
+
+        [JsonPropertyName("eval_count")]
+        public int? EvalCount { get; set; }
     }
 }

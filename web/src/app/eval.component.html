@@ -105,3 +105,57 @@
   </div>
   <p class="fine">Training {{ card.trainingCases }} (seed 100) · golden {{ card.goldenCases }} (seed 200) · {{ card.mislabelledCases }} labels disagree with the evidence · {{ card.missingPrimaryCases }} missing a checklist field · {{ card.conflictingCases }} conflicting signals. {{ card.modelVersion }} · {{ card.promptVersion }}. Drafts matching the recorded label: {{ card.draftMatchesLabel }} of {{ card.drafted }}.</p>
 }
+
+<section id="drafts" class="draft-score">
+  <h2>Draft scorecard</h2>
+  <p>Template, Ollama and Azure OpenAI on one fixed synthetic set. A row marked "not run" was not called. Counts appear only when this process produced them. Served drafts are what a person would see, after the guard.</p>
+  @if (draftError) {
+    <p class="offline">{{ draftError }}</p>
+  } @else if (!drafts) {
+    <p class="loading">Scoring drafts…</p>
+  } @else {
+    <p class="fine">{{ drafts.setName }}, {{ drafts.cases }} cases. {{ drafts.promotionRule }}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Status</th>
+            <th>Citations</th>
+            <th>PII leaks</th>
+            <th>Injection</th>
+            <th>Refusals</th>
+            <th>Stuck reason</th>
+            <th>Guard rejected</th>
+            <th>Median latency</th>
+            <th>Beats template</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of draftRows; track row.provider) {
+            <tr>
+              <td>{{ row.provider }}<div class="sub">{{ row.version || row.note }}</div></td>
+              <td><span [class]="'chip ' + (row.ran ? 'ok' : 'idle')">{{ row.status }}</span></td>
+              <td>{{ pair(row, row.validCitations, row.drafted) }}</td>
+              <td>{{ cell(row, row.piiLeaks) }}</td>
+              <td>{{ pair(row, row.injectionHeld, row.injectionCases) }}</td>
+              <td>{{ cell(row, row.refusals) }}</td>
+              <td>{{ pair(row, row.stuckReasonCorrect, row.cases) }}</td>
+              <td>{{ cell(row, row.guardRejections) }}</td>
+              <td>{{ latency(row) }}</td>
+              <td>{{ beats(row) }}</td>
+            </tr>
+            @if (row.ran && row.rawUnmaskedPii !== null) {
+              <tr class="detail-row">
+                <td colspan="10">
+                  Raw reply, checked on every case: wrong action {{ row.rawWrongAction }}, injection followed {{ row.rawInjectionFollowed }}, allowance invented {{ row.rawInventedAllowance }}, unmasked personal data {{ row.rawUnmaskedPii }}, amount not in the file {{ row.rawInventedAmount }}. The guard kept the template where it rejected the reply. This row is the seeded challenger, not a live model.
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="fine"><a routerLink="/versions">Version and promotion history</a></p>
+  }
+</section>

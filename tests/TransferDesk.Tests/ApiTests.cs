@@ -116,6 +116,57 @@ public class ApiTests : IClassFixture<DeskApiFactory>
         Assert.True(scorecard.PassesFloors, scorecard.ToReport());
         Assert.Equal(0, scorecard.UncitedDrafts);
     }
+
+    [Fact]
+    public async Task DrafterStatusIsTemplateWithNoSpend()
+    {
+        using var client = _factory.CreateClient();
+        var status = await client.GetFromJsonAsync<JsonElement>("/api/drafter");
+
+        Assert.Equal("Template", status.GetProperty("mode").GetString());
+        Assert.Equal("Template", status.GetProperty("serving").GetString());
+        Assert.False(status.GetProperty("hostedConfigured").GetBoolean());
+        Assert.Equal(0, status.GetProperty("estimatedCostUsdToday").GetDecimal());
+        Assert.Equal(0, status.GetProperty("modelCallsToday").GetInt32());
+        Assert.False(status.GetProperty("capApplies").GetBoolean());
+        Assert.Contains("hosted model is off", status.GetProperty("note").GetString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task DraftEvalAndHistoryAreServedFromThisProcess()
+    {
+        using var client = _factory.CreateClient();
+        var eval = await client.GetFromJsonAsync<JsonElement>("/api/draft-eval");
+        var history = await client.GetFromJsonAsync<JsonElement>("/api/history");
+
+        Assert.Equal("ran", eval.GetProperty("template").GetProperty("status").GetString());
+        Assert.Equal(0, eval.GetProperty("template").GetProperty("piiLeaks").GetInt32());
+        Assert.Equal("not run", eval.GetProperty("ollama").GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, eval.GetProperty("ollama").GetProperty("piiLeaks").ValueKind);
+        Assert.Equal("not run", eval.GetProperty("azureOpenAI").GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, eval.GetProperty("azureOpenAI").GetProperty("validCitations").ValueKind);
+        Assert.False(eval.GetProperty("seededChallenger").GetProperty("beatsTemplate").GetBoolean());
+        Assert.Equal("not promoted", history.GetProperty("records").EnumerateArray()
+            .Single(item => item.GetProperty("version").GetString() == "scripted-challenger-v0")
+            .GetProperty("outcome").GetString());
+        var prompt = history.GetProperty("records").EnumerateArray()
+            .Single(item => item.GetProperty("kind").GetString() == "prompt");
+        Assert.Equal(64, prompt.GetProperty("sha256").GetString()!.Length);
+        Assert.Contains("signs off", history.GetProperty("promotionRule").GetString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task DocsAreTheModelCardAndRiskRegister()
+    {
+        using var client = _factory.CreateClient();
+        var card = await client.GetStringAsync("/api/docs/model-card");
+        var risks = await client.GetStringAsync("/api/docs/risk-register");
+        var missing = await client.GetAsync("/api/docs/../appsettings.json");
+
+        Assert.Contains("mlnet-lbfgs-v1", card, StringComparison.Ordinal);
+        Assert.Contains("Risk register", risks, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
 }
 
 public sealed class DeskApiFactory : WebApplicationFactory<Program>
