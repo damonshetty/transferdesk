@@ -91,7 +91,7 @@ The API listens on http://localhost:8080. The workbench dev server proxies `/api
 
 ## Docker on Windows
 
-Docker Desktop (WSL2 or Hyper-V) and `docker compose up --build` from this folder. The compose file publishes the workbench on port 8088 and the API on port 8080. The database is a named volume. No GPU and no API key are required.
+Docker Desktop (WSL2 or Hyper-V) and `docker compose up --build` from this folder. The compose file runs one container that serves both the workbench and the API, published on port 8088 (and on 8080 for direct API calls). The database is a named volume. No GPU and no API key are required.
 
 ## Licence
 

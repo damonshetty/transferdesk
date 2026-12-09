@@ -99,6 +99,10 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<DeskRuntime>());
 var app = builder.Build();
 app.UseCors();
 
+// Serve the built Angular app (copied to wwwroot in the container image) from the same origin as the API.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok", name = AppBranding.Name }));
 
 app.MapGet("/api/branding", () => new
@@ -203,6 +207,9 @@ app.MapPost("/api/cases/{id}/decisions", (string id, DecisionRequest request, Sq
 
     return Results.Ok(DeskMapper.Detail(stored, clock.UtcNow));
 });
+
+// Client-side routes (for example /governance) fall back to the Angular shell.
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
