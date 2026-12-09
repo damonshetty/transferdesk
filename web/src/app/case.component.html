@@ -99,6 +99,13 @@
         }
       </div>
       <p class="fine">Prompt {{ item.draft.promptVersion }} · {{ item.draft.drafterVersion }}</p>
+      <p class="fine">Provider {{ item.draft.provider }}. Estimated cost {{ cost(item.draft.estimatedCostUsd) }}. Tokens {{ tokens() }}.</p>
+      @if (item.draft.guardRejected) {
+        <p class="fine">The model reply was rejected and the template was kept. {{ item.draft.guardReason }}</p>
+      }
+      @if (item.draft.usageNote) {
+        <p class="fine">{{ item.draft.usageNote }}</p>
+      }
 
       <h2>Retrieved runbook</h2>
       <ul class="runbook">

@@ -13,6 +13,13 @@ public sealed record ActionDraft
     public required string PromptVersion { get; init; }
     public required string DrafterVersion { get; init; }
     public required bool AllowanceConfirmationRefused { get; init; }
+    public string Provider { get; init; } = "Template";
+    public long? InputTokens { get; init; }
+    public long? OutputTokens { get; init; }
+    public decimal? EstimatedCostUsd { get; init; }
+    public string? UsageNote { get; init; }
+    public bool GuardRejected { get; init; }
+    public string? GuardReason { get; init; }
 }
 
 public interface IActionDrafter

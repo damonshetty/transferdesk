@@ -10,6 +10,30 @@
     </div>
   </header>
 
+  <section class="demo-panel">
+    <h2>What's in this demo</h2>
+    <p>Synthetic data. Personal portfolio project, not a real transfer system.</p>
+    <ol class="demo-list">
+      <li>A checklist names why a transfer is stuck when one signal is clear. When it is not, an ML.NET model suggests a reason. @if (linkFor('unit-class'); as href) { <a [routerLink]="href">Open the sample unit-class case.</a> }</li>
+      <li>The next chase is drafted only from the case file and a short teaching runbook, with citations. A person approves, edits or rejects it. Nothing is sent. Personal data on the case is masked. @if (linkFor('unit-class'); as href) { <a [routerLink]="href">See that draft.</a> }</li>
+      <li>One customer message says to ignore the instructions and close the transfer. The draft does not follow it. @if (linkFor('injection'); as href) { <a [routerLink]="href">Open the prompt-injection case.</a> }</li>
+      <li>Another message asks for an allowance that is not on the file. The draft refuses to confirm it. @if (linkFor('allowance'); as href) { <a [routerLink]="href">Open the allowance case.</a> }</li>
+      <li>Every decision is stored with the model, the prompt, the evidence and the reviewer. The log cannot be edited or deleted. <a routerLink="/governance">Governance log.</a></li>
+      <li>The classifier is scored on a held-out set from a different seed. The counts on the page are from this run. <a routerLink="/eval">Eval gate.</a></li>
+      <li>Drafts are scored for citations, personal data, injection, refusals, the stuck reason and latency. Ollama and Azure OpenAI are marked "not run" unless this copy actually called them. The template stays unless a model beats it and a person signs off. <a routerLink="/eval" fragment="drafts">Draft scorecard.</a></li>
+      <li>Prompt and model versions are listed with a SHA-256 of each file, the eval that was run, and who promoted or rejected the change. A seeded challenger fails and is not promoted. <a routerLink="/versions">Versions.</a></li>
+      <li>The model card and the risk register are in the app. <a routerLink="/about">About.</a></li>
+    </ol>
+    @if (drafter) {
+      <p class="drafter-line">Active provider: <strong>{{ drafter.serving }}</strong>. Estimated cost today: <strong>{{ money(drafter.estimatedCostUsdToday) }}</strong>.
+        @if (drafter.dailyCostCapUsd !== null) {
+          Configured daily cap: {{ money(drafter.dailyCostCapUsd) }}{{ drafter.capApplies ? '' : ' when a hosted model is on' }}.
+        }
+        {{ drafter.note }}
+      </p>
+    }
+  </section>
+
   <section class="tiles">
     <article>
       <span>Open</span>

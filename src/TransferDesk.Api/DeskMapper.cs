@@ -168,7 +168,14 @@ public static class DeskMapper
         citations = stored.Draft.Citations,
         promptVersion = stored.Draft.PromptVersion,
         drafterVersion = stored.Draft.DrafterVersion,
-        allowanceConfirmationRefused = stored.Draft.AllowanceConfirmationRefused
+        allowanceConfirmationRefused = stored.Draft.AllowanceConfirmationRefused,
+        provider = stored.Draft.Provider,
+        inputTokens = stored.Draft.InputTokens,
+        outputTokens = stored.Draft.OutputTokens,
+        estimatedCostUsd = stored.Draft.EstimatedCostUsd,
+        usageNote = stored.Draft.UsageNote,
+        guardRejected = stored.Draft.GuardRejected,
+        guardReason = stored.Draft.GuardReason
     };
 
     private sealed record CaseSummary(

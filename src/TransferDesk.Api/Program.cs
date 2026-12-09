@@ -15,6 +15,12 @@ using TransferDesk.Ml;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (args.Contains("--draft-eval"))
+{
+    Console.WriteLine(await DraftEvalCommand.ExecuteAsync(builder.Configuration));
+    return;
+}
+
 builder.Logging.ClearProviders();
 builder.Logging.AddProvider(new MaskingLoggerProvider());
 
@@ -25,6 +31,8 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<DraftSpend>();
+builder.Services.AddSingleton(sp => EvalClients.Describe(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton(_ => VersionSet.Load());
 builder.Services.AddSingleton(sp =>
 {
@@ -74,22 +82,39 @@ else if (string.Equals(drafterMode, DrafterFactory.OllamaMode, StringComparison.
     });
 }
 
+var chatMode = string.Equals(drafterMode, DrafterFactory.AzureOpenAiMode, StringComparison.OrdinalIgnoreCase)
+    || string.Equals(drafterMode, DrafterFactory.OllamaMode, StringComparison.OrdinalIgnoreCase);
+if (chatMode)
+{
+    builder.Services.AddSingleton(sp =>
+    {
+        var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("TransferDesk.Drafter");
+        return EvalClients.HostForMode(
+            sp.GetRequiredService<IConfiguration>(),
+            sp.GetRequiredService<DraftSpend>(),
+            sp.GetRequiredService<IClock>(),
+            message => log.LogInformation("{DraftUsage}", message))
+            ?? throw new InvalidOperationException("A chat drafter needs a cost host.");
+    });
+}
+
 builder.Services.AddSingleton<IActionDrafter>(sp =>
 {
     var versions = sp.GetRequiredService<VersionSet>();
     var prompt = File.ReadAllText(VersionSet.Locate("prompts/transfer-chase-v1.md"));
     IChatClient? client = null;
     string? modelId = null;
-    if (string.Equals(drafterMode, DrafterFactory.AzureOpenAiMode, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(drafterMode, DrafterFactory.OllamaMode, StringComparison.OrdinalIgnoreCase))
+    DraftHost? host = null;
+    if (chatMode)
     {
         client = sp.GetRequiredService<IChatClient>();
+        host = sp.GetRequiredService<DraftHost>();
         modelId = string.Equals(drafterMode, DrafterFactory.OllamaMode, StringComparison.OrdinalIgnoreCase)
             ? builder.Configuration["Ollama:Model"]
             : builder.Configuration["AzureOpenAI:Deployment"];
     }
 
-    return DrafterFactory.Create(drafterMode, client, versions, prompt, modelId);
+    return DrafterFactory.Create(drafterMode, client, versions, prompt, modelId, host);
 });
 
 builder.Services.AddSingleton<DeskAssembler>();
@@ -121,8 +146,69 @@ app.MapGet("/api/versions", (VersionSet versions) => new
     mode = drafterMode
 });
 
+app.MapGet("/api/drafter", (DrafterOptions options, DraftSpend spend, IClock clock) =>
+{
+    var snapshot = spend.Snapshot(DateOnly.FromDateTime(clock.UtcNow));
+    return new
+    {
+        mode = options.Mode,
+        serving = options.Serving,
+        hostedConfigured = options.HostedConfigured,
+        pricesConfigured = options.PricesConfigured,
+        inputUsdPerMillion = options.InputUsdPerMillion,
+        outputUsdPerMillion = options.OutputUsdPerMillion,
+        dailyCostCapUsd = options.DailyCostCapUsd,
+        capApplies = options.CapApplies,
+        estimatedCostUsdToday = snapshot.EstimatedCostUsd,
+        inputTokensToday = snapshot.InputTokens,
+        outputTokensToday = snapshot.OutputTokens,
+        modelCallsToday = snapshot.ModelCalls,
+        unpricedCallsToday = snapshot.UnpricedCalls,
+        guardFallbacksToday = snapshot.GuardFallbacks,
+        capFallbacksToday = snapshot.CapFallbacks,
+        note = options.Note
+    };
+});
+
 app.MapGet("/api/scorecard", (DeskRuntime runtime) =>
     runtime.Scorecard is null ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable) : Results.Ok(runtime.Scorecard));
+
+app.MapGet("/api/draft-eval", (DeskRuntime runtime) =>
+    runtime.DraftComparison is null ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable) : Results.Ok(runtime.DraftComparison));
+
+app.MapGet("/api/history", (VersionSet versions, DeskRuntime runtime) =>
+{
+    if (runtime.Scorecard is null || runtime.DraftComparison is null)
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+
+    var views = PromotionHistory.Present(versions, PromotionHistory.Load(), record =>
+        HistoryEval.For(record, versions, runtime.Scorecard, runtime.DraftComparison));
+    return Results.Ok(new
+    {
+        promotionRule = PromotionRule.Text,
+        records = views
+    });
+});
+
+app.MapGet("/api/docs/{name}", (string name) =>
+{
+    var relative = name switch
+    {
+        "model-card" => "docs/MODEL_CARD.md",
+        "risk-register" => "docs/RISK_REGISTER.md",
+        "adr" => "docs/ADR-001-rules-ml-llm.md",
+        _ => null
+    };
+    if (relative is null)
+    {
+        return Results.NotFound();
+    }
+
+    var path = VersionSet.Locate(relative);
+    return Results.Text(File.ReadAllText(path), "text/plain; charset=utf-8");
+});
 
 app.MapGet("/api/cases", (SqliteDeskStore store, IClock clock) =>
     DeskMapper.Queue(store.List(), clock.UtcNow));

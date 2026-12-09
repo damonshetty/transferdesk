@@ -19,6 +19,18 @@ public class RepoPolicyTests
     }
 
     [Fact]
+    public void WorkbenchDoesNotCallTheVersionPageARegistry()
+    {
+        var web = Path.Combine(VersionSet.RepoRoot(), "web", "src");
+        var hits = Directory.GetFiles(web, "*.*", SearchOption.AllDirectories)
+            .Where(path => path.EndsWith(".ts") || path.EndsWith(".html"))
+            .Where(path => File.ReadAllText(path).Contains("registry", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        Assert.True(hits.Count == 0, "Do not name the version history a registry: " + string.Join(", ", hits));
+    }
+
+    [Fact]
     public void ConfigurationDoesNotContainSecrets()
     {
         var root = VersionSet.RepoRoot();

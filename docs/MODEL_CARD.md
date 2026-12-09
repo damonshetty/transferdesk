@@ -105,7 +105,7 @@ CI floors sit under this run so a regression fails the build: held-out accuracy 
 
 ## Drafter
 
-The default drafter does not call a model. It fills the `transfer-chase-v1` template with the first retrieved event and the runbook paragraphs for the chosen reason, then a guard checks the action, the citations and the refusal rules. An optional `IChatClient` (Azure OpenAI or Ollama) can be selected in configuration. Its text goes through the same guard. If the guard rejects it, the template draft is kept, so a case message cannot change the action. No provider latency or token cost was measured, because the recorded run used the template drafter and no key.
+The default drafter does not call a model. It fills the `transfer-chase-v1` template with the first retrieved event and the runbook paragraphs for the chosen reason, then a guard checks the action, the citations, unmasked personal data, amounts that are not in the evidence, and the refusal rules. An optional `IChatClient` (Azure OpenAI or Ollama) can be selected with environment variables. It is off by default. Its text goes through the same guard. If the guard rejects it, or the daily cost cap is already reached, or token prices are not set while the cap is on, the template draft is kept. Hosted calls log token counts and an estimated cost from prices the operator sets. This card does not quote a hosted latency, token count or cost: CI and the public demo do not call a model. The draft scorecard measures the template on the golden set, including latency, and marks Ollama and Azure OpenAI as not run when they were not called.
 
 On this golden set the drafter refused 7 of 84 cases because the chosen reason had no retrieved event. The other 77 cited only retrieved ids.
 

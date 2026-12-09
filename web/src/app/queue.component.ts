@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DeskApi } from './desk-api.service';
-import { CaseSummary, demoLabel, QueueResponse } from './models';
+import { CaseSummary, demoLabel, DrafterStatus, money as formatMoney, QueueResponse } from './models';
 
 @Component({
   selector: 'app-queue',
@@ -10,6 +10,7 @@ import { CaseSummary, demoLabel, QueueResponse } from './models';
 })
 export class QueueComponent implements OnInit {
   data: QueueResponse | null = null;
+  drafter: DrafterStatus | null = null;
   error = '';
   filter: 'all' | 'overdue' | 'due' | 'open' = 'all';
 
@@ -24,6 +25,20 @@ export class QueueComponent implements OnInit {
         this.error = 'The case queue could not be loaded.';
       }
     });
+    this.api.drafter().subscribe({
+      next: (drafter) => {
+        this.drafter = drafter;
+      }
+    });
+  }
+
+  linkFor(tag: string | null): string | null {
+    const row = this.data?.cases.find((item) => item.demoTag === tag);
+    return row ? '/cases/' + row.id : null;
+  }
+
+  money(value: number | null | undefined): string {
+    return formatMoney(value);
   }
 
   get rows(): CaseSummary[] {

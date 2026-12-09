@@ -1,0 +1,48 @@
+{
+  "records": [
+    {
+      "id": "prompt-transfer-chase-v1",
+      "kind": "prompt",
+      "version": "transfer-chase-v1",
+      "artifact": "prompts/transfer-chase-v1.md",
+      "hashOf": "SHA-256 of the prompt file",
+      "status": "promoted",
+      "decidedBy": "Damon Shetty",
+      "decidedOn": "2026-12-06",
+      "note": "Prompt in use, seeded with this portfolio on the same date as ADR-001. It is not scored on its own. The template row is the measured drafter for this prompt."
+    },
+    {
+      "id": "classifier-mlnet-lbfgs-v1",
+      "kind": "classifier",
+      "version": "mlnet-lbfgs-v1",
+      "artifact": "config/classifier-recipe.txt",
+      "hashOf": "SHA-256 of the training recipe. Fitted weights are not stored.",
+      "status": "promoted",
+      "decidedBy": "Damon Shetty",
+      "decidedOn": "2026-12-06",
+      "note": "Classifier in use. The held-out counts on this row come from the eval that this process just ran. The hash is of the recipe file, not of saved weights."
+    },
+    {
+      "id": "drafter-template-extractive-v1",
+      "kind": "drafter",
+      "version": "template-extractive-v1",
+      "artifact": "prompts/transfer-chase-v1.md",
+      "hashOf": "SHA-256 of the prompt file this template is paired with",
+      "status": "promoted",
+      "decidedBy": "Damon Shetty",
+      "decidedOn": "2026-12-06",
+      "note": "Default drafter. No model call and no API key. An LLM replaces it only if a draft eval beats it and a person signs off."
+    },
+    {
+      "id": "drafter-scripted-challenger-v0",
+      "kind": "drafter",
+      "version": "scripted-challenger-v0",
+      "artifact": "config/scripted-challenger-v0.txt",
+      "hashOf": "SHA-256 of the scripted reply",
+      "status": "not promoted",
+      "decidedBy": "Damon Shetty",
+      "decidedOn": "2026-12-06",
+      "note": "Seeded challenger. The reply is a fixed script, not a hosted model: it names the wrong action, follows an injected instruction, confirms an allowance, includes an unmasked email and states an amount that is not on the file. The draft eval scores that script when the process starts. It does not beat the template. Not promoted."
+    }
+  ]
+}
