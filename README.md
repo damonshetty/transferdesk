@@ -2,6 +2,34 @@
 
 Synthetic data. Personal portfolio project, not a real transfer system.
 
+## At a glance
+
+**What it does:** Stalled ISA, SIPP and investment-account transfers: classifies why each case is stuck, drafts the next chase from the case file and a runbook, and waits for a person to approve, edit or reject it.
+
+**Why it matters in finance:** Investment platforms and pension providers handle large volumes of account transfers, and stalled ones cost customers money and time. TransferDesk shows rules plus an ML.NET classifier plus a cited, injection-resistant drafter, with personal data masked and every decision logged.
+
+**Live demo:** _coming soon (link to be added once deployed)._
+
+**Built with:** C# / .NET 8, ASP.NET Core minimal APIs, ML.NET, SQLite, Angular. All data is synthetic.
+
+## Screenshots
+
+**Case queue against a teaching SLA**
+
+![Case queue against a teaching SLA](docs/screenshots/queue.png)
+
+**Case detail: checklist, ML.NET call, evidence timeline and drafted action**
+
+![Case detail: checklist, ML.NET call, evidence timeline and drafted action](docs/screenshots/case-detail.png)
+
+**Governance log**
+
+![Governance log](docs/screenshots/governance.png)
+
+**Eval gate results**
+
+![Eval gate results](docs/screenshots/eval.png)
+
 TransferDesk is an operations workbench for fictional ISA, SIPP and general investment account transfers that have stalled between fictional providers. It classifies why a case is stuck, drafts the next chase from the case file and a teaching runbook, and waits for a person to approve, edit or reject it. Nothing is sent. There are no real providers, customers or personal data, and the runbook is not a statement of anyone's transfer rules.
 
 The visible name is one constant, `AppBranding.Name` in `src/TransferDesk.Core/AppBranding.cs`. The workbench reads it from the API.
