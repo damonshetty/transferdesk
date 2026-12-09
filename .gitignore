@@ -10,3 +10,5 @@ node_modules/
 dist/
 TestResults/
 .angular/
+# Angular build copied in for single-container runs
+src/*/wwwroot/
