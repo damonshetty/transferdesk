@@ -12,6 +12,7 @@ COPY src/ src/
 COPY config/ config/
 COPY prompts/ prompts/
 COPY docs/ docs/
+COPY eval/ eval/
 RUN dotnet publish src/TransferDesk.Api/TransferDesk.Api.csproj -c Release -o /app /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
