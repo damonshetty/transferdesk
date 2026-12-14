@@ -176,6 +176,19 @@ app.MapGet("/api/scorecard", (DeskRuntime runtime) =>
 app.MapGet("/api/draft-eval", (DeskRuntime runtime) =>
     runtime.DraftComparison is null ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable) : Results.Ok(runtime.DraftComparison));
 
+app.MapGet("/api/model-comparison", async (string? mode, VersionSet versions, IConfiguration configuration, CancellationToken ct) =>
+{
+    if (mode is not null && mode is not ("recorded" or "live"))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]> { ["mode"] = ["Mode must be recorded or live."] });
+    }
+
+    var live = string.Equals(mode, "live", StringComparison.OrdinalIgnoreCase)
+        ? ComparisonLive.FromEnvironment(configuration)
+        : new ComparisonLiveSources();
+    return Results.Ok(await ModelComparison.RunAsync(mode, versions, live, ct));
+});
+
 app.MapGet("/api/history", (VersionSet versions, DeskRuntime runtime) =>
 {
     if (runtime.Scorecard is null || runtime.DraftComparison is null)

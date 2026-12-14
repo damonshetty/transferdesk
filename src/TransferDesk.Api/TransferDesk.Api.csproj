@@ -24,6 +24,7 @@
     <None Include="..\..\config\promotion-history.json" Link="config\promotion-history.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\config\classifier-recipe.txt" Link="config\classifier-recipe.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\config\scripted-challenger-v0.txt" Link="config\scripted-challenger-v0.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\eval\comparison\model-comparison.v1.json" Link="eval\comparison\model-comparison.v1.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\prompts\transfer-chase-v1.md" Link="prompts\transfer-chase-v1.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\MODEL_CARD.md" Link="docs\MODEL_CARD.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\RISK_REGISTER.md" Link="docs\RISK_REGISTER.md" CopyToOutputDirectory="PreserveNewest" />
